@@ -15,7 +15,7 @@ Baboons on the Move is a long-running [Engineers for Exploration](https://e4e.uc
 
 Later the project switched to off-the-shelf drones like the DJI Mavic, with steadier, sharper video. Once overhead video was easy to get, the bottleneck moved to processing it: how do you turn hours of footage into tracks, interactions and group structure?
 
-I led the work on computer vision pipelines that detect, and eventually track, individual baboons in aerial video. My part was coordinating data collection and labeling, reimplementing two baselines (AGMM in C++ and MMB in MATLAB), and the hyperparameter search that ran the evaluation. The tracker itself, Spot, was a master's student's thesis work that I helped with.
+I led the work on computer vision pipelines that detect, and eventually track, individual baboons in aerial video. My part was coordinating data collection and labeling, reimplementing two baselines (AGMM in C++ and MMB in MATLAB), and MMB's parameter search. The tracker itself, Spot, was a master's student's thesis work that I helped with.
 
 ## Data collection
 
@@ -41,9 +41,9 @@ To evaluate Spot we needed strong baselines. Several methods did well on VISO, i
 
 ### AGMM (C++ and OpenCV)
 
-AGMM models each pixel's background with an adaptive mixture of Gaussians. I wrote it in C++ with OpenCV and split it into three classes that match the method: a video-level `AGMM` that updates each frame and produces masks, a per-pixel `Mixture` with the update and replacement rules, and a `Gaussian` that holds a mean, variance and weight. That split made per-pixel behavior easier to debug and the per-pixel loop easy to parallelize with OpenMP.
+AGMM models each pixel's background with an adaptive mixture of Gaussians. I wrote it in C++ with OpenCV and split it into three classes that match the method: a video-level `AGMM` that updates each frame and produces masks, a per-pixel `Mixture` with the update and replacement rules, and a `Gaussian` that holds a mean, variance and weight. That split made per-pixel behavior easier to debug and the per-pixel loops easy to parallelize, with an optional OpenMP build.
 
-Each frame produces an object mask, an optional shadow mask, and a final mask (object minus shadow) that's applied to the frame:
+Each frame produces an object mask, an optional shadow mask, and a final mask (object minus shadow):
 
 ```cpp
 this->backgroundModelMaintenance();
@@ -76,7 +76,7 @@ objects = baboon_mmb('IMAGE_SEQUENCE', 'path/to/frames', 'FRAME_RATE', 10, ...
 
 3. **Parallel LRMC.** LRMC is the slow part, so there's an option that splits the frames across MATLAB workers and merges the results back in order.
 
-4. **The pipeline filter.** The paper describes one but doesn't ship it. Mine buffers masks over a window, matches detections across frames with `matchpairs` on Euclidean distance, keeps only objects seen in at least H of the buffered frames, and can fill short gaps. It removed most of the one-frame flicker that aerial and satellite video produce.
+4. **The pipeline filter.** The paper describes one but doesn't ship it. Mine buffers masks over a window, matches detections across frames with `matchpairs` on Euclidean distance, counts a match only when the object's center moved by more than zero and less than the buffer size in pixels on both x and y (so an object that holds still, or moves straight along one axis, isn't counted), keeps only objects matched in at least H of the buffered frames, and can fill short gaps, so a detection that turns up in only one frame, which aerial and satellite video produce plenty of, doesn't come through.
 
 The code is on [GitHub](https://github.com/UCSD-E4E/baboon-mmb).
 
@@ -88,49 +88,45 @@ With a limited budget, we compared Spot with MMB on 7 VISO videos (the subset th
 
 ![VISO videos](/assets/images/projects/baboons-on-the-move/viso-videos.png)
 
-MMB has no identity tracking, so we compared detection: precision, recall, F1 and AP. The hyperparameter sweeps ran on AWS EC2 over several months.
+MMB has no identity tracking, so we compared detection: precision, recall and F1. We ran every one of these videos through both algorithms on AWS EC2 instances, which took a few months, and those runs gave the tables below. MMB's parameter search, which I wrote, runs it inside MATLAB's multi-objective genetic algorithm (`gamultiobj`) and logs each run's precision, recall and F1 against the labels, counting a box as found at any overlap.
 
 ## Results
 
 ### LBAD
 
-| Video | Algorithm |  Precision |     Recall |         F1 |         AP |
-| ----: | --------- | ---------: | ---------: | ---------: | ---------: |
-|    01 | MMB       | **0.6511** | **0.4983** | **0.5645** |     0.5361 |
-|    01 | Spot      |     0.6062 |     0.4658 |     0.5268 | **0.5362** |
-|    02 | MMB       |     0.5943 |     0.5072 |     0.5473 |     0.5111 |
-|    02 | Spot      | **0.7534** | **0.6530** | **0.6996** | **0.7018** |
-|    03 | MMB       |     0.5110 |     0.6257 |     0.5626 |     0.5145 |
-|    03 | Spot      | **0.6022** | **0.8046** | **0.6888** | **0.6977** |
-
-**Overall mAP**: 0.521 (MMB) vs **0.645 (Spot)**
+| Video | Algorithm |  Precision |     Recall |         F1 |
+| ----: | --------- | ---------: | ---------: | ---------: |
+|    01 | MMB       | **0.6511** | **0.4983** | **0.5645** |
+|    01 | Spot      |     0.6062 |     0.4658 |     0.5268 |
+|    02 | MMB       |     0.5943 |     0.5072 |     0.5473 |
+|    02 | Spot      | **0.7534** | **0.6530** | **0.6996** |
+|    03 | MMB       |     0.5110 |     0.6257 |     0.5626 |
+|    03 | Spot      | **0.6022** | **0.8046** | **0.6888** |
 
 ### VISO
 
-| Video | Algorithm |  Precision |     Recall |         F1 |         AP |
-| ----: | --------- | ---------: | ---------: | ---------: | ---------: |
-|    01 | MMB       | **0.7378** | **0.8203** | **0.7769** | **0.7949** |
-|    01 | Spot      |     0.3601 |     0.3796 |     0.3696 |     0.2583 |
-|    02 | MMB       | **0.6933** |     0.5971 | **0.6416** | **0.6867** |
-|    02 | Spot      |     0.6442 | **0.6167** |     0.6301 |     0.6744 |
-|    03 | MMB       | **0.7417** | **0.8117** | **0.7751** | **0.7414** |
-|    03 | Spot      |     0.5477 |     0.7074 |     0.6174 |     0.5795 |
-|    04 | MMB       | **0.7248** |     0.5945 |     0.6532 | **0.6611** |
-|    04 | Spot      |     0.7119 | **0.6482** | **0.6786** |     0.6508 |
-|    05 | MMB       | **0.7640** | **0.7218** | **0.7423** | **0.7156** |
-|    05 | Spot      |     0.6457 |     0.6329 |     0.6393 |     0.6212 |
-|    06 | MMB       |     0.6993 | **0.6953** | **0.6973** |     0.7186 |
-|    06 | Spot      | **0.7358** |     0.6323 |     0.6802 | **0.7210** |
-|    07 | MMB       |     0.7757 | **0.6706** | **0.7193** |     0.7161 |
-|    07 | Spot      | **0.9337** |     0.5481 |     0.6907 | **0.7440** |
-
-**Overall mAP**: **0.719 (MMB)** vs 0.607 (Spot)
+| Video | Algorithm |  Precision |     Recall |         F1 |
+| ----: | --------- | ---------: | ---------: | ---------: |
+|    01 | MMB       | **0.7378** | **0.8203** | **0.7769** |
+|    01 | Spot      |     0.3601 |     0.3796 |     0.3696 |
+|    02 | MMB       | **0.6933** |     0.5971 | **0.6416** |
+|    02 | Spot      |     0.6442 | **0.6167** |     0.6301 |
+|    03 | MMB       | **0.7417** | **0.8117** | **0.7751** |
+|    03 | Spot      |     0.5477 |     0.7074 |     0.6174 |
+|    04 | MMB       | **0.7248** |     0.5945 |     0.6532 |
+|    04 | Spot      |     0.7119 | **0.6482** | **0.6786** |
+|    05 | MMB       | **0.7640** | **0.7218** | **0.7423** |
+|    05 | Spot      |     0.6457 |     0.6329 |     0.6393 |
+|    06 | MMB       |     0.6993 | **0.6953** | **0.6973** |
+|    06 | Spot      | **0.7358** |     0.6323 |     0.6802 |
+|    07 | MMB       |     0.7757 | **0.6706** | **0.7193** |
+|    07 | Spot      | **0.9337** |     0.5481 |     0.6907 |
 
 ## What we learned
 
-On LBAD, Spot had the higher overall mAP and won two of the three videos. Video 01 has very few baboons, and with so few targets both methods over-detect motion that isn't a baboon. In videos 02 and 03, with more animals in frame, Spot was better on both precision and recall.
+On LBAD, Spot had the higher F1 on two of the three videos. Video 01 has very few baboons, and with so few targets both methods over-detect motion that isn't a baboon. In videos 02 and 03, with more animals in frame, Spot was better on both precision and recall.
 
-On VISO, MMB came out ahead, 0.719 to 0.607 overall. Most of Spot's gap comes from VISO video 01, which is mostly bay water: compression turns the water into sharp, flickering contrast, which breaks Spot's assumption of a mostly still background. Outside that case Spot holds up against strong satellite-video baselines, which suggests it isn't overfit to baboons.
+On VISO, MMB came out ahead, with the higher F1 on six of the seven videos. Spot's widest gap is on VISO video 01, which is mostly bay water: compression turns the water into sharp, flickering contrast, which breaks Spot's assumption of a mostly still background. Outside that case Spot holds up against strong satellite-video baselines, which suggests it isn't overfit to baboons.
 
 Neither method is a complete answer for tracking a troop from high altitude. Spot finds moving animals well, but we didn't fully measure how it keeps identities or handles animals that stop moving. It's a strong baseline to build on.
 

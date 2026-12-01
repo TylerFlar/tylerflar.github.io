@@ -25,10 +25,10 @@
 \section{Skills}
   \begin{resumeSkills}
     \resumeSkill{Languages}{Python, JavaScript/TypeScript, C/C++, HTML/CSS, C\#, SQL, Rust, Bash, PowerShell, MATLAB}
-    \resumeSkill{Systems \& Tools}{Git, pytest, Python packaging (uv, maturin), Playwright, Markdown, Linux, OpenMP, MQTT, LaTeX}
+    \resumeSkill{Systems \& Tools}{Git, pytest, Python packaging (uv, maturin), Playwright, Markdown, Linux, Vitis HLS, OpenMP, MQTT}
     \resumeSkill{LLM Agents}{MCP servers, Claude Code, RAG (Qdrant, LangChain, FAISS), LangGraph, Codex}
-    \resumeSkill{Cloud \& DevOps}{GitHub Actions, AWS (Lambda, IAM, EventBridge), Terraform, Docker, OpenTelemetry}
-    \resumeSkill{Web}{React, Node.js, FastAPI, OAuth/OIDC, Eleventy, Vite/Vitest, Tailwind CSS, Astro}
+    \resumeSkill{Cloud \& DevOps}{GitHub Actions, AWS (Lambda, S3, IAM), Docker, Terraform, OpenTelemetry}
+    \resumeSkill{Web}{React, Node.js, FastAPI, Vite/Vitest, OAuth/OIDC, Eleventy, Tailwind CSS, Astro}
     \resumeSkill{Machine Learning}{PyTorch, NumPy, matplotlib, Hugging Face Transformers, Jupyter, Gymnasium, scikit-learn, pandas}
     \resumeSkill{Robotics}{OpenCV, Unity, BLE angle-of-arrival, ROS, Visual SLAM (DROID-SLAM, VGGT-SLAM), GPS, Software-defined radio}
     \resumeSkill{Databases}{SQLAlchemy, SQLite, PostgreSQL, Neo4j, SQL Server, Oracle}
@@ -60,8 +60,8 @@
       {Student Researcher}{Sep 2025 -- Nov 2026}
       \resumeItemListStart
         \resumeItem{Researched autonomous navigation for a robotic endoscope inside the kidney, with a medical robotics company and physicians at UC San Diego Health.}
-        \resumeItem{Designed a navigation approach for flexible ureteroscopy that localizes on a graph of the kidney taken from the pre-op CT, after visual SLAM (DROID-SLAM) failed on wet, featureless tissue.}
-        \resumeItem{Built a pipeline that fuses DROID-SLAM with a surgical robot's joint log and verified loop closures into a scope pose for every video frame, scored on held-out runs.}
+        \resumeItem{Proposed a navigation approach for flexible ureteroscopy that assumes a 3D model of the kidney, such as one from a pre-op CT, and localizes on its graph, after visual SLAM (DROID-SLAM) failed on wet, featureless tissue.}
+        \resumeItem{Built a pipeline that fuses DROID-SLAM with a surgical robot's joint log into a scope pose for every video frame, scored on held-out runs by how far it drifts with the camera cut out.}
         \resumeItem{Wrote a procedural kidney generator in Python that produces meshes, centerlines and stones, and rendered 4,532 endoscope frames across 12 of its kidneys, so navigation can be tested on many anatomies.}
       \resumeItemListEnd
 
@@ -134,6 +134,13 @@
   \resumeSubHeadingListStart
 
     \resumeSubheading
+      {FPGA Signal Processing}{}
+      {FIR, CORDIC and DFT kernels in Vitis HLS (CSE 237C group projects)}{Sep 2026 -- Present}
+      \resumeItemListStart
+        \resumeItem{Optimized FIR, CORDIC and DFT kernels for a Zynq FPGA in Vitis HLS, pipelining a 128-tap FIR filter from one sample every 136 clock cycles to one every cycle, and cutting a 32-point DFT from 54,660 cycles to 302.}
+      \resumeItemListEnd
+
+    \resumeSubheading
       {Jackdaw}{}
       {Balatro simulator for reinforcement learning research}{Mar 2026 -- Present}
       \resumeItemListStart
@@ -145,13 +152,6 @@
       {Agent platform built by directing coding agents, to see what they can and can't build}{Mar 2026 -- Oct 2026}
       \resumeItemListStart
         \resumeItem{Built a self-hosted agent platform (about 27,000 lines of Python, 987 tests) almost entirely by directing Claude Code and Codex, to see how far coding agents could carry a real system, and ran 5,454 jobs on it.}
-      \resumeItemListEnd
-
-    \resumeSubheading
-      {Active Perception for Geolocation}{}
-      {Agentic street-view geolocation (three-person CSE 252D project)}{Apr 2026 -- Jun 2026}
-      \resumeItemListStart
-        \resumeItem{Built the core of a vision-language agent that plays GeoGuessr by panning, zooming and moving through live Google Street View, including its Playwright and MCP browser tools, scene memory and commit rule.}
       \resumeItemListEnd
 
   \resumeSubHeadingListEnd

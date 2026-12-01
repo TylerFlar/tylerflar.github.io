@@ -35,17 +35,17 @@ sections:
           - Playwright
           - Markdown
           - Linux
+          - Vitis HLS
           - OpenMP
           - MQTT
-          - LaTeX
       - agents: [MCP servers, Claude Code, "RAG (Qdrant, LangChain, FAISS)", LangGraph, Codex]
       - cloud:
           - GitHub Actions
-          - AWS (Lambda, IAM, EventBridge)
-          - Terraform
+          - AWS (Lambda, S3, IAM)
           - Docker
+          - Terraform
           - OpenTelemetry
-      - web: [React, Node.js, FastAPI, OAuth/OIDC, Eleventy, Vite/Vitest, Tailwind CSS, Astro]
+      - web: [React, Node.js, FastAPI, Vite/Vitest, OAuth/OIDC, Eleventy, Tailwind CSS, Astro]
       - ml:
           - PyTorch
           - NumPy
@@ -75,9 +75,9 @@ sections:
       cubic: [doors-traceability]
   - Publications
   - Projects:
+      fpga-dsp: [kernels]
       jackdaw: [engine]
       tasque: [experiment]
-      active-perception: [loop]
   - Leadership:
       triton-tails: [founding]
 
@@ -98,6 +98,7 @@ off:
     resmed.docs-customer: Another wording of docs-toolchain that says the guides were customer-facing and counts the releases. The docs-toolchain bullet says the same and names the releases.
     resmed.docs-brand: Another wording of docs-toolchain that joins docs-pipeline's schema-checked YAML and Markdown with docs-templates' brand file. The docs-toolchain bullet carries the pipeline and what the agent's steps did with it.
     resmed.sql-mcp-agents: Another wording of sql-mcp that says AI agents query the logs. The sql-mcp bullet says the same, that the server runs AI-written SQL, and names the API.
+    resmed.sql-mcp-checks: Another wording of sql-mcp that says the server checks the SQL before it runs. The sql-mcp bullet says the same, with the same keyword and NOLOCK checks.
     resmed.docs-dictionary: Another wording of docs-toolchain that builds the guides from the data dictionary. The docs-toolchain bullet carries the pipeline and what the agent's steps did with it.
     resmed.docs-traced: Another wording of docs-toolchain that says how each field's rules were traced through the source. The docs-toolchain bullet says the guides hold only what the source showed.
     resmed.release-prompt: Another wording of release-updates that names the two releases. The docs-toolchain bullet says what the steps did.
@@ -105,6 +106,8 @@ off:
     resmed.usage-purpose: Another wording of usage-analysis that says why the analysis was done. The usage-analysis bullet has the same numbers and one more finding, the 7 API versions an order touched.
     resmed.usage-recovered: Another wording of usage-analysis that adds the 39.5M requests recovered and the checks. Brightree's budget is 3, and the usage-analysis bullet gives the findings a reader gets fastest.
     resmed.usage-sequences: Another wording of usage-analysis that adds how call sequences were rebuilt. Brightree's budget is 3, and the usage-analysis bullet gives the findings a reader gets fastest.
+    resmed.usage-plan: Another wording of usage-analysis that joins in the deprecation plan. Brightree's budget is 3, and the usage-analysis bullet gives the findings a reader gets fastest.
+    resmed.usage-rerun: Another wording of usage-analysis that adds the 39.5M requests recovered and the write-up that lets the report be run again. Brightree's budget is 3, and the usage-analysis bullet gives the findings a reader gets fastest.
     resmed.reconciliation: Another wording of more-findings, around reconciling three counts to within two requests. Brightree's budget is 3, and the usage-analysis bullet carries the analysis.
     resmed.source-truth: A detail of the docs pipeline, since the docs-toolchain bullet says the guides hold only what the source showed, and Brightree's budget is 3.
     resmed.release-updates: The docs-toolchain bullet says what the steps did.
@@ -121,18 +124,27 @@ off:
     arclab.endonav.odometry: ARC Lab's budget is 4. It has real numbers, but they come from renders, and the fusion pipeline ran on the robot's own footage. The first ARC Lab bullet back if there's room, for those numbers.
     arclab.endonav.odometry-features: Another wording of odometry that adds the ROC-AUC for where features run out. ARC Lab's budget is 4, and its numbers come from renders.
     arclab.endonav.fusion-solve: Another wording of fusion that names the 6-DoF pose and how it's solved. The fusion bullet says it's scored on held-out runs, which tells a reader more.
+    arclab.endonav.approach-plain: Another wording of approach that says what the procedure is in plain words. approach names flexible ureteroscopy, the procedure's own name.
+    arclab.endonav.exploration-states: Another wording of exploration that adds its state machine. ARC Lab's budget is 4, and the fusion pipeline is newer and runs on the robot's own joint log and video.
+    arclab.endonav.simulator-sensor: Another wording of simulator around the renderer's sensor model. simulator says why the kidneys were generated, so navigation can be tested on many anatomies.
+    arclab.endonav.odometry-falsifiable: Another wording of odometry that counts the baselines and the hypotheses falsified. ARC Lab's budget is 4, and its numbers come from renders.
     arclab.research-fusion: Another wording of surgical-research that adds the fusion pipeline, so one bullet covers the role. The CV prints both surgical-research and the fusion bullet.
     arclab.research-pipelines: Another wording of surgical-research that adds the pipelines on the robot's video and joint log, so one bullet covers the role. The CV prints surgical-research with the pipelines' own bullets.
     e4e.lead: lead-zoo says the same and adds the go-between work with the San Diego Zoo Wildlife Alliance.
     e4e.lead-rtt: Another wording of rtt.modernized that adds the lead and the software. The CV prints lead-zoo, modernized and software, which say the same at more length.
     e4e.lead-feedback: Another wording of lead that adds the zoo's feedback. lead-zoo says the same go-between work and gives the team sizes.
     e4e.lead-short: A one-line wording of lead. lead-zoo says what was led and adds the work with the San Diego Zoo Wildlife Alliance.
+    e4e.lead-presenting: Another wording of lead that joins the presenting with the zoo's proposals and feedback. lead-zoo says the same go-between work and gives the team sizes.
     e4e.rtt-trials: Another wording of rtt.modernized that says the result came from field trials. The CV prints modernized under the tracker's heading.
     e4e.rtt.modernized-payload: Another wording of modernized that names the payload's parts. modernized carries the same result.
     e4e.rtt.software-field: Another wording of software that names the GPS filter, the flight logs and the two kinds of ack. software covers the field software, the radio protocol and the ground station in one bullet.
     e4e.rtt.software-gcs: Another wording of software around the ground station. software covers the field software, the radio protocol and the ground station in one bullet.
     e4e.rtt.software-tests: Another wording of software around running the stack with no hardware. software covers the field software, the radio protocol and the ground station in one bullet.
     e4e.rtt.software-protocol: Another wording of software around the radio protocol alone. software covers the field software, the radio protocol and the ground station in one bullet.
+    e4e.rtt.software-sim: Another wording of software that adds the simulated radio link. software covers the field software, the radio protocol and the ground station in one bullet.
+    e4e.rtt.software-react: Another wording of software around the ground station's React map and its tests. software covers the field software, the radio protocol and the ground station in one bullet.
+    e4e.rtt.software-operator: Another wording of software around what the operator sees. software covers the field software, the radio protocol and the ground station in one bullet.
+    e4e.rtt.software-leaflet: Another wording of software around the ground station's Leaflet map. software covers the field software, the radio protocol and the ground station in one bullet.
     e4e.rtt.readme: The tracker's results and its software come first, and E4E holds at three bullets, which is what page 2 has room for.
     e4e.rtt.records: The tracker's results and its software come first, and E4E holds at three bullets, which is what page 2 has room for.
     e4e.baboons: It ended in 2024, and the radio tracker is the stronger of the two projects.
@@ -151,6 +163,8 @@ off:
     jackdaw.arena: Jackdaw's budget is 1, and the engine bullet carries the project. The Arena comes back after the validation bullet.
     jackdaw.arena-stack: Another wording of arena that names its React and TypeScript site, sign-in, hashed tokens and rollback. Jackdaw's budget is 1, and the engine bullet carries the project.
     jackdaw.arena-replay: Another wording of arena, around how any instance rebuilds a game from its stored moves. Jackdaw's budget is 1, and the engine bullet carries the project.
+    jackdaw.arena-s3: Another wording of arena that names the React site on S3. Jackdaw's budget is 1, and the engine bullet carries the project.
+    jackdaw.arena-api: Another wording of arena around its API and Python client. Jackdaw's budget is 1, and the engine bullet carries the project.
     jackdaw.arena-security: Another wording of arena that adds its OIDC deploy roles. Jackdaw's budget is 1, and the engine bullet carries the project.
     jackdaw.arena-ci: Another wording of arena around its CI-gated deploys. Jackdaw's budget is 1, and the engine bullet carries the project.
     jackdaw.arena-tests: Jackdaw's budget is 1, and the engine bullet carries the project.
@@ -162,6 +176,8 @@ off:
     jackdaw.ops-alarms: Another wording of ops. Jackdaw's budget is 1, and the engine bullet carries the project.
     jackdaw.arena-deploy: Another wording of arena, around its deploys. Jackdaw's budget is 1, and the engine bullet carries the project.
     jackdaw.engine-arena: Another wording of engine that joins in the check against the real game and the Arena. The engine bullet's 100-times speedup from the Rust port is the bigger result.
+    jackdaw.engine-replay: Another wording of engine that joins in the check against the real game and the Arena's replay verification. The engine bullet's 100-times speedup from the Rust port is the bigger result.
+    jackdaw.engine-reward: Another wording of engine that adds the reward that made stalling free and the Arena's replay verification. The engine bullet's 100-times speedup from the Rust port is the bigger result.
     jackdaw.port-rust: Another wording of port that says what was ported. Jackdaw's budget is 1, and the engine bullet carries the project.
     jackdaw.validation-short: A one-line wording of validation. Jackdaw's budget is 1, and the engine bullet carries the project.
     lycanworks.commissions: Lycanworks's budget is 3, and the audience bullet shows the same thing, the people the studio reached, with the bigger number. It's the first Lycanworks bullet back if its budget grows.
@@ -172,9 +188,13 @@ off:
     tasque.experiment-model-audit: Another wording of experiment that joins in the model audit. experiment gives the platform's size and why it was built.
     tasque.experiment-oversight: Another wording of experiment that adds where its jobs came from and the approval gates. experiment gives the platform's size and why it was built.
     tasque.tools: Tasque's budget is 1, and the platform bullet carries the project.
+    tasque.directed: Another wording of the tagline that calls it a self-hosted platform running AI agents as jobs and names Claude Code and Codex. The tagline says why it was built, to see what coding agents can and can't build.
+    chaser.ros: Another wording of the note that names C, C++ and ROS. The note says what the module did, turning the antenna array's BLE readings into a heading back to the operator.
+    chaser.spot: Another wording of the note that names Spot as the robot. The note says the same, and the paper's title already says it's a legged robot.
     tasque.memory: Tasque's budget is 1, and the platform bullet carries the project.
     tasque.audit: Tasque's budget is 1, and the platform bullet carries the project. The first Tasque bullet back if its budget grows, since it has a result.
     tasque.oversight: Tasque's budget is 1, and the platform bullet carries the project.
+    tasque.oversight-audit: Another wording of oversight that joins in the job count and the model audit. Tasque's budget is 1, and the platform bullet carries the project.
     tasque.model-audit: Tasque's budget is 1, and the platform bullet carries the project. The audit bullet shows the same kind of finding, from more runs.
     tasque.experiment-queue: Another wording of experiment around the job queue. experiment gives the platform's size and why it was built.
     tasque.experiment-review: Another wording of experiment that adds reviewing the agents' code. experiment says why it was built, and the Tasque page tells how.
@@ -183,13 +203,18 @@ off:
     active-perception.loop-roles: Another wording of loop that names the agent's three roles and adds the accuracy result. loop says which parts were mine, which a team project's one bullet keeps.
     active-perception.results-scoring: Another wording of results. Active Perception's budget is 1, and on a team project the bullet that says which part was mine goes first.
     active-perception.results: Active Perception's budget is 1, and on a team project the bullet that says which part was mine goes first. The page has the numbers.
-    parallel-computing: Budget 1, like every project, and Active Perception is the newer class project. It's the first project back when there's room.
+    fpga-dsp.dft: FPGA Signal Processing's budget is 1, and the kernels bullet carries the 32-point DFT's result with the FIR filter's.
+    fpga-dsp.fir: FPGA Signal Processing's budget is 1, and the kernels bullet carries the FIR filter's result.
+    fpga-dsp.cordic: FPGA Signal Processing's budget is 1, and the kernels bullet's FIR and DFT results are the bigger ones.
+    active-perception: Budget 1, like every project, and FPGA Signal Processing is the newer class project, with a measured result where loop, the bullet that says which parts were mine, has none. It's the first project back when there's room.
+    active-perception.loop: Active Perception is off for room, and loop is the bullet that comes back with it, since it says which parts were mine.
+    parallel-computing: Budget 1, like every project, and FPGA Signal Processing and Active Perception are the newer class projects. It goes back after Active Perception.
     nsf-reu: It funded the summer at Engineers for Exploration the CV already shows.
-    money-engine: Budget 1, and Tasque and Active Perception already show the agent tooling.
+    money-engine: Budget 1, and Tasque already shows the agent tooling.
     personal-website: Budget 1, and the heading links the site.
-    autopilot: Budget 1, and Tasque and Active Perception already show the agent tooling.
-    mcp-servers: Tasque and Active Perception already show the agent tooling.
-    music-generation: A class project, and Active Perception is the stronger one.
+    autopilot: Budget 1, and Tasque already shows the agent tooling.
+    mcp-servers: Tasque already shows the agent tooling.
+    music-generation: A class project, and FPGA Signal Processing and Active Perception are the stronger ones.
     papyrus: A prototype whose backend took a day, with a frontend added later.
     nlp: Class assignments.
     gpt-from-scratch: It follows a lecture.
@@ -219,7 +244,7 @@ off:
       - Confluence
       - DOORS
       - TestRail
-      - Vitis HLS
+      - LaTeX
       - Slurm
       - PlantUML
       - CMake
@@ -231,6 +256,7 @@ off:
     ml: [Label Studio, XGBoost, CatBoost, Stable-Baselines3, SciPy, LightGBM, librosa, seaborn]
     graphics: [Blender, Substance 3D Painter, Photoshop]
   coursework:
+    - CSE 237C
     - CSE 253
     - CSE 252D
     - CSE 256
@@ -238,6 +264,5 @@ off:
     - CSE 260
     - CSE 237D
     - CSE 250A
-    - CSE 237C
     - CSE 127
     - CSE 120

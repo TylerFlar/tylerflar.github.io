@@ -13,11 +13,14 @@
  * No headline or summary, since the CV opens on Education, and no compact
  * heading, since it has the full one. No rewording either: the CV prints
  * master.yaml's words, so a better bullet goes in master.yaml, where LinkedIn
- * and the site get it too. LinkedIn and the homepage print what the CV does.
+ * and the site get it too. It can pick master.yaml's other wordings by id: a
+ * bullet that rewords another, or one of a tagline's or note's `rewordings`.
+ * LinkedIn and the homepage print what the CV does.
  *
  * `off` is how something new gets placed. Every entry, subproject, bullet,
- * skill and course in master.yaml is either on the CV or listed there, so a
- * new one fails npm run cv and the tests until someone decides:
+ * other wording of a tagline or note ("id.rewording"), skill and course in
+ * master.yaml is either on the CV or listed there, so a new one fails npm run
+ * cv and the tests until someone decides:
  *
  *   room:        up to the standard, left off for space ("id" or "id.bullet": why)
  *   below:       not up to the standard yet, so no resume prints it either
@@ -100,6 +103,10 @@ function inventory(master) {
     for (const [kind, list] of collections) {
         for (const entry of list) {
             add(entry.id, `${kind} "${entry.id}"`);
+            for (const rewording of entry.rewordings || []) {
+                const key = `${entry.id}.${rewording.id}`;
+                add(key, `${rewording.rewords} rewording "${key}"`);
+            }
             for (const bullet of entry.bullets || []) {
                 if (!bullet.alt)
                     add(`${entry.id}.${bullet.id}`, `bullet "${entry.id}.${bullet.id}"`);

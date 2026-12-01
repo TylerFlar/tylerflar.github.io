@@ -231,6 +231,77 @@ function validateBullets(bullets, label, subprojects = []) {
     }
 }
 
+// The one-line fields an entry can keep other wordings of, by kind: a
+// project's tagline, and a paper's or an award's note.
+const REWORDABLE = { project: ["tagline"], publication: ["note"], award: ["note"] };
+// A rewording's id, which a resume names in place of new text (`tagline: id`),
+// so it can't be read as a line of text: lowercase words joined by dashes.
+const REWORDING_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const REWORDING_KEYS = ["id", "rewords", "text"];
+
+/**
+ * An entry's `rewordings`: other wordings of its tagline or note, the way a
+ * bullet with `rewords: id` is another wording of a bullet. Each is
+ * { id, rewords: tagline | note, text }. A document prints the field's own
+ * wording unless it picks one of these by id (resume.js), and the voice lint
+ * holds each to its field's rules (voice.test.js).
+ */
+function validateRewordings(entry, kind, label) {
+    if (entry.rewordings === undefined) return;
+    const fields = REWORDABLE[kind] || [];
+    if (!fields.length) {
+        fail(
+            `${label}: rewordings keep other wordings of a project's tagline or a paper's or an ` +
+                `award's note, and a ${kind} has neither. Another wording of a bullet is a bullet ` +
+                "with rewords: id."
+        );
+    }
+    if (!Array.isArray(entry.rewordings) || !entry.rewordings.length) {
+        fail(`${label}: rewordings is a list of { id, rewords: ${fields.join(" | ")}, text }`);
+    }
+    // An id names the rewording in cv.yaml's off list as "entry.id", beside
+    // the entry's bullets and subprojects, so it can't be one of theirs.
+    const taken = new Set([
+        ...(entry.bullets || []).map((bullet) => bullet.id),
+        ...(entry.subprojects || []).map((sub) => sub.id)
+    ]);
+    const seen = new Set();
+    for (const rewording of entry.rewordings) {
+        if (!rewording || typeof rewording !== "object" || Array.isArray(rewording)) {
+            fail(`${label}: each rewording is { id, rewords: ${fields.join(" | ")}, text }`);
+        }
+        const { id } = rewording;
+        if (typeof id !== "string" || !REWORDING_ID.test(id)) {
+            fail(
+                `${label}: a rewording's id is lowercase words joined by dashes, like "short", ` +
+                    `got ${JSON.stringify(id)}`
+            );
+        }
+        if (seen.has(id)) fail(`${label}: duplicate rewording id "${id}"`);
+        if (taken.has(id)) {
+            fail(`${label}: rewording "${id}" has a bullet's or a subproject's id. Rename it.`);
+        }
+        seen.add(id);
+        for (const key of Object.keys(rewording)) {
+            if (!REWORDING_KEYS.includes(key)) {
+                fail(
+                    `${label}: rewording "${id}" takes ${REWORDING_KEYS.join(", ")}, not "${key}"`
+                );
+            }
+        }
+        if (!fields.includes(rewording.rewords) || typeof entry[rewording.rewords] !== "string") {
+            fail(
+                `${label}: rewording "${id}" rewords "${rewording.rewords}", which has to be ` +
+                    `its ${fields.join(" or ")}, and the entry has to have one`
+            );
+        }
+        if (typeof rewording.text !== "string" || !rewording.text.trim()) {
+            fail(`${label}: rewording "${id}" missing text`);
+        }
+        renderTex(rewording.text, `${label} rewording "${id}"`);
+    }
+}
+
 /**
  * A role's `oneBullet` names the bullets that can stand for it alone, as "id"
  * or "sub.id": a document that prints just one of the role's bullets prints
@@ -610,6 +681,15 @@ function validateMaster(master) {
     for (const award of master.awards) {
         validateAward(award, "master awards");
     }
+    // Other wordings of a tagline or a note, on the entries that have one.
+    for (const [kind, key] of Object.entries(KIND_COLLECTIONS)) {
+        for (const entry of master[key]) {
+            validateRewordings(entry, kind, `${kind} "${entry.id}"`);
+            for (const sub of entry.subprojects || []) {
+                validateRewordings(sub, "subproject", `subproject "${entry.id}/${sub.id}"`);
+            }
+        }
+    }
 
     // master.yaml holds every bullet an entry has. The bullet budget limits
     // what the CV and each resume print (budget.js has the rule), and it
@@ -711,7 +791,8 @@ function resolveCv(master) {
                 return { kind: section.kind, ...entry };
             }
 
-            // The record prints each bullet once, in its own wording.
+            // The record prints each bullet once, in its own wording, and a
+            // tagline or note in its own, never one of its `rewordings`.
             const original = (b) => !b.alt && !b.rewords;
             const resolved = {
                 kind: section.kind,
@@ -754,6 +835,8 @@ module.exports = {
     resolveCv,
     MAX_INTERESTS,
     PROFILE_LIMITS,
+    REWORDABLE,
+    REWORDING_ID,
     ROLE_TRACKS,
     DATA_DIR
 };

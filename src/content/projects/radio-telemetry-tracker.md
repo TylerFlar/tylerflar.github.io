@@ -32,7 +32,7 @@ RTT puts the antenna and a software-defined radio (SDR) on a drone. The drone fl
 
 ![RTT system diagram](/assets/images/projects/radio-telemetry-tracker/system-diagram.png)
 
-On the drone, the field-device software reads GPS and heading, runs the ping detector on the SDR stream, matches each ping to the nearest GPS sample, and keeps both the raw pings (for replay) and a running location estimate per tag frequency. On the ground, the station sets scan parameters (gain, sample rate, target frequencies), starts and stops missions, and shows the drone's track, pings and estimates on an offline map.
+On the drone, the field-device software reads GPS position and course over ground, runs the ping detector on the SDR stream, matches each ping to the nearest GPS sample, and keeps both the raw pings (for replay) and a running location estimate per tag frequency. On the ground, the station sets scan parameters (gain, sample rate, target frequencies), starts and stops missions, and shows the drone's track, pings and estimates on an offline map.
 
 ## The hardware refresh
 
@@ -41,7 +41,7 @@ When I took over, the old build used outdated parts. I wanted something easy to 
 ![Drone payload sketch](/assets/images/projects/radio-telemetry-tracker/payload-sketch.jpg)
 
 - **Computer:** [UP 7000](https://up-board.org/up-7000/) (Intel N100, 8 GB RAM, 64 GB eMMC). I picked x86 because signal-processing tools are better supported there than on ARM, and the board still fits Raspberry Pi mounts.
-- **GPS and compass:** [SparkFun NEO-M9N breakout](https://www.sparkfun.com/sparkfun-gps-breakout-neo-m9n-u-fl-qwiic.html), accurate and easy to integrate.
+- **GPS:** [SparkFun NEO-M9N breakout](https://www.sparkfun.com/sparkfun-gps-breakout-neo-m9n-u-fl-qwiic.html), accurate and easy to integrate.
 - **SDR:** [USRP B200mini-i](https://www.ettus.com/all-products/usrp-b200mini-i-2/). Expensive, but it performs well, has flexible gain control, and leaves room for FPGA acceleration later.
 - **Amplifier:** [Nooelec LaNA](https://www.nooelec.com/store/lana-hf.html), to boost weak tag signals.
 - **Telemetry radio:** [SiK V3](https://holybro.com/products/sik-telemetry-radio-v3). Looking back, not the best pick: it needed an aluminum enclosure to shield it from the computer and the SDR. With more budget I'd use a stronger link, or antennas for diversity.
@@ -60,7 +60,7 @@ The ping detector and the localizer live in the lab's DSP library ([radio_collar
 
 ## Field-device software
 
-The payload computer runs unattended during a flight, with no keyboard or monitor. So it starts on boot, writes detailed logs that systemd appends to /var/log for debugging after the flight, and keeps the operator's view simple: healthy or not. We talked about a small error display, but logs plus a simple status won out.
+The payload computer runs unattended during a flight, with no keyboard or monitor. So it starts on boot and writes detailed logs that systemd appends to /var/log for debugging after the flight. It has no display of its own: the operator follows it on the ground station. The drone starts listening once its GPS is running, answers a sync with failure if the GPS has stopped, which the station shows as an error, sends an error packet if an action fails, and the station scores the link from 1 to 5 by how late and how often the drone's GPS packets arrive.
 
 GPS fixes drop out and sometimes come back garbled, so the software rejects any fix that jumps too far or climbs too fast:
 
@@ -100,7 +100,7 @@ Pings and estimates go to CSV files with run IDs and timestamps, which makes it 
 
 Two facts shaped the protocol. A command arriving isn't the same as the command being carried out. And field radio links drop a lot of packets.
 
-So there are two kinds of acknowledgment. The transport layer confirms a packet arrived, and the application confirms the action finished. To start a mission, the ground station sends a `StartRequest`, the transport retries until it's delivered, and the station only changes state when the drone answers with `StartResponse(success=true)`.
+So there are two kinds of acknowledgment. The transport layer confirms a packet arrived, and the drone answers each request with a response, carrying out the action only once the ground station has acked that response. To start a mission, the ground station sends a `StartRequest`, the transport retries until it's delivered, and the drone answers with `StartResponse(success=true)` once it's configured. The station changes state on that response, and the drone starts only when the station's ack of it arrives.
 
 Packets are Protobuf messages inside a small binary frame: a sync marker, a big-endian length, the payload, and a CRC-CCITT checksum.
 
@@ -127,7 +127,7 @@ The transport keeps a queue of packets waiting for an ack and resends them on a 
 
 ![Ground station UI](/assets/images/projects/radio-telemetry-tracker/gcs-ui.jpg)
 
-The ground station had to work with no internet, show a map with the drone's track, pings and estimates, and be easy to install. ArcGIS and QGIS were too heavy to package and ship, so I built a PyQt6 desktop app around a React and Leaflet map. Map tiles are cached in SQLite, and in offline mode it never touches the network. A release workflow builds installable wheels for Ubuntu and Windows.
+The ground station had to work with no internet, show a map with the drone's track, pings and estimates, and be easy to install. ArcGIS and QGIS were too heavy to package and ship, so I built a PyQt6 desktop app around a React and Leaflet map. Map tiles are cached in SQLite, and in offline mode it never touches the network. A release workflow on Ubuntu and Windows builds one installable Python wheel with the map inside.
 
 ## Results
 

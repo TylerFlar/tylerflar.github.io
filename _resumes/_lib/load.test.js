@@ -146,6 +146,108 @@ test("a role's own bullet can reword one of its subprojects' as sub.id", () => {
     }
 });
 
+/** The fixture with a project and a paper, each keeping another wording of its tagline or note. */
+function withRewordings() {
+    const doc = fixture();
+    doc.projects = [
+        {
+            id: "tool",
+            name: "Tool",
+            tagline: "Platform that runs agents as jobs",
+            start: "2026-01",
+            end: "2026-02",
+            bullets: [{ id: "t", text: "Built a tool." }],
+            rewordings: [
+                { id: "directed", rewords: "tagline", text: "Platform that ran agents as jobs" }
+            ]
+        }
+    ];
+    doc.publications = [
+        {
+            id: "paper",
+            title: "A Paper",
+            authors: "**A. Author**",
+            venue: "A Venue",
+            date: "2026-07",
+            note: "Contribution: the module, cutting interruptions by 70%.",
+            rewordings: [
+                {
+                    id: "ros",
+                    rewords: "note",
+                    text: "Contribution: the module in C and C++ (ROS), cutting interruptions by 70%."
+                }
+            ]
+        }
+    ];
+    return doc;
+}
+
+test("a tagline or a note can keep other wordings, which the record never prints", () => {
+    const doc = validateMaster(withRewordings());
+    const entries = resolveCv(doc).sections.flatMap((section) => section.entries || []);
+    assert.equal(entries.find((e) => e.id === "tool").tagline, "Platform that runs agents as jobs");
+    assert.equal(
+        entries.find((e) => e.id === "paper").note,
+        "Contribution: the module, cutting interruptions by 70%."
+    );
+    const tex = renderResumeTex(resolveCv(doc));
+    assert.ok(!tex.includes("ran agents"), "the record prints the tagline's own wording");
+    assert.ok(!tex.includes("(ROS)"), "and the note's");
+});
+
+test("a rewording names its field, has an id of its own and text that renders", () => {
+    const broken = (change, pattern) => {
+        const doc = withRewordings();
+        change(doc);
+        assert.throws(() => validateMaster(doc), pattern);
+    };
+    const tool = (doc) => doc.projects[0];
+    const paper = (doc) => doc.publications[0];
+    // A project rewords its tagline, a paper its note, and only one it has.
+    broken(
+        (doc) => (tool(doc).rewordings[0].rewords = "note"),
+        /project "tool": rewording "directed" rewords "note", which has to be its tagline/
+    );
+    broken(
+        (doc) => (paper(doc).rewordings[0].rewords = "tagline"),
+        /publication "paper": rewording "ros" rewords "tagline", which has to be its note/
+    );
+    broken(
+        (doc) => delete tool(doc).tagline,
+        /rewording "directed" rewords "tagline", which has to be its tagline, and the entry has to have one/
+    );
+    // Ids are unique, apart from the bullets', and can't be read as text.
+    broken(
+        (doc) => tool(doc).rewordings.push({ ...tool(doc).rewordings[0] }),
+        /project "tool": duplicate rewording id "directed"/
+    );
+    broken(
+        (doc) => (tool(doc).rewordings[0].id = "t"),
+        /rewording "t" has a bullet's or a subproject's id/
+    );
+    for (const id of [undefined, "Two words", "Caps"]) {
+        broken(
+            (doc) => (tool(doc).rewordings[0].id = id),
+            /a rewording's id is lowercase words joined by dashes/
+        );
+    }
+    broken((doc) => (paper(doc).rewordings[0].text = " "), /rewording "ros" missing text/);
+    broken(
+        (doc) => (paper(doc).rewordings[0].text = "Contribution: a \\raw backslash."),
+        /Raw backslash in canonical text \(publication "paper" rewording "ros"\)/
+    );
+    broken(
+        (doc) => (paper(doc).rewordings[0].alt = true),
+        /rewording "ros" takes id, rewords, text, not "alt"/
+    );
+    broken((doc) => (paper(doc).rewordings = []), /rewordings is a list of \{ id, rewords: note/);
+    // A role's other wordings are bullets with rewords: id.
+    broken(
+        (doc) => (doc.roles[0].rewordings = [{ id: "x", rewords: "tagline", text: "Lab work" }]),
+        /role "lab": rewordings keep other wordings of a project's tagline or a paper's or an award's note/
+    );
+});
+
 test("a role's oneBullet names bullets it has", () => {
     const doc = fixture();
     doc.roles[0].oneBullet = ["a"];

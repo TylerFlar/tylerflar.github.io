@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 690" width="820" height="690" role="img" aria-labelledby="t d" font-family="'DejaVu Sans', Verdana, Geneva, sans-serif">
+<title id="t">DFT overlay block design</title>
+<desc id="d">Block design of the DFT overlay, read from dft.hwh. The Zynq UltraScale+ processing system&#x27;s M_AXI_HPM0_LPD port drives control_interconnect, which reaches the dft_0 HLS accelerator&#x27;s s_axi_control port and the S_AXI_LITE ports of axi_dma_0 and axi_dma_1. Each DMA streams to the accelerator and back: axi_dma_0 carries imag_in and imag_out, axi_dma_1 carries real_in and real_out. The DMAs&#x27; memory ports go through memory_interconnect to the processing system&#x27;s S_AXI_HP0_FPD port. rst_100m, fed by pl_clk0, pl_resetn0 and the clock_locked constant, resets the other blocks.</desc>
+<defs><marker id="arrow-aximm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#33598c"/></marker><marker id="arrow-axis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c0661f"/></marker><marker id="arrow-sig" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#8f8678"/></marker></defs>
+<rect width="820" height="690" fill="#f7f4ef"/>
+
+<text x="24" y="32" font-size="17" font-weight="bold" fill="#1f1e1a">DFT overlay: the block design in dft.hwh</text>
+<text x="24" y="52" font-size="12.5" fill="#6f665b">xczu3eg (AUP-ZU3 board), Vivado 2024.2</text>
+<path d="M 181.0 400.0 L 214.0 400.0 L 214.0 526.0 L 233.0 526.0" fill="none" stroke="#f7f4ef" stroke-width="5.9" stroke-linejoin="round"/>
+<path d="M 181.0 400.0 L 214.0 400.0 L 214.0 526.0 L 233.0 526.0" fill="none" stroke="#8f8678" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#arrow-sig)"/>
+<path d="M 181.0 418.0 L 198.0 418.0 L 198.0 544.0 L 233.0 544.0" fill="none" stroke="#f7f4ef" stroke-width="5.9" stroke-linejoin="round"/>
+<path d="M 181.0 418.0 L 198.0 418.0 L 198.0 544.0 L 233.0 544.0" fill="none" stroke="#8f8678" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#arrow-sig)"/>
+<path d="M 181.0 562.0 L 233.0 562.0" fill="none" stroke="#f7f4ef" stroke-width="5.9" stroke-linejoin="round"/>
+<path d="M 181.0 562.0 L 233.0 562.0" fill="none" stroke="#8f8678" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#arrow-sig)"/>
+<path d="M 181.0 118.0 L 233.0 118.0" fill="none" stroke="#f7f4ef" stroke-width="7.1" stroke-linejoin="round"/>
+<path d="M 181.0 118.0 L 233.0 118.0" fill="none" stroke="#33598c" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow-aximm)"/>
+<path d="M 351.0 100.0 L 637.0 100.0" fill="none" stroke="#f7f4ef" stroke-width="7.1" stroke-linejoin="round"/>
+<path d="M 351.0 100.0 L 637.0 100.0" fill="none" stroke="#33598c" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow-aximm)"/>
+<path d="M 351.0 154.0 L 388.0 154.0 L 388.0 370.0 L 423.0 370.0" fill="none" stroke="#f7f4ef" stroke-width="7.1" stroke-linejoin="round"/>
+<path d="M 351.0 154.0 L 388.0 154.0 L 388.0 370.0 L 423.0 370.0" fill="none" stroke="#33598c" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow-aximm)"/>
+<path d="M 351.0 136.0 L 406.0 136.0 L 406.0 214.0 L 423.0 214.0" fill="none" stroke="#f7f4ef" stroke-width="7.1" stroke-linejoin="round"/>
+<path d="M 351.0 136.0 L 406.0 136.0 L 406.0 214.0 L 423.0 214.0" fill="none" stroke="#33598c" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow-aximm)"/>
+<path d="M 423.0 250.0 L 351.0 250.0" fill="none" stroke="#f7f4ef" stroke-width="7.1" stroke-linejoin="round"/>
+<path d="M 423.0 250.0 L 351.0 250.0" fill="none" stroke="#33598c" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow-aximm)"/>
+<path d="M 423.0 286.0 L 351.0 286.0" fill="none" stroke="#f7f4ef" stroke-width="7.1" stroke-linejoin="round"/>
+<path d="M 423.0 286.0 L 351.0 286.0" fill="none" stroke="#33598c" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow-aximm)"/>
+<path d="M 423.0 406.0 L 351.0 406.0" fill="none" stroke="#f7f4ef" stroke-width="7.1" stroke-linejoin="round"/>
+<path d="M 423.0 406.0 L 351.0 406.0" fill="none" stroke="#33598c" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow-aximm)"/>
+<path d="M 423.0 442.0 L 351.0 442.0" fill="none" stroke="#f7f4ef" stroke-width="7.1" stroke-linejoin="round"/>
+<path d="M 423.0 442.0 L 351.0 442.0" fill="none" stroke="#33598c" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow-aximm)"/>
+<path d="M 233.0 346.0 L 181.0 346.0" fill="none" stroke="#f7f4ef" stroke-width="7.1" stroke-linejoin="round"/>
+<path d="M 233.0 346.0 L 181.0 346.0" fill="none" stroke="#33598c" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow-aximm)"/>
+<path d="M 567.0 232.0 L 637.0 232.0" fill="none" stroke="#f7f4ef" stroke-width="7.1" stroke-linejoin="round"/>
+<path d="M 567.0 232.0 L 637.0 232.0" fill="none" stroke="#c0661f" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow-axis)"/>
+<path d="M 637.0 268.0 L 567.0 268.0" fill="none" stroke="#f7f4ef" stroke-width="7.1" stroke-linejoin="round"/>
+<path d="M 637.0 268.0 L 567.0 268.0" fill="none" stroke="#c0661f" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow-axis)"/>
+<path d="M 567.0 388.0 L 637.0 388.0" fill="none" stroke="#f7f4ef" stroke-width="7.1" stroke-linejoin="round"/>
+<path d="M 567.0 388.0 L 637.0 388.0" fill="none" stroke="#c0661f" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow-axis)"/>
+<path d="M 637.0 424.0 L 567.0 424.0" fill="none" stroke="#f7f4ef" stroke-width="7.1" stroke-linejoin="round"/>
+<path d="M 637.0 424.0 L 567.0 424.0" fill="none" stroke="#c0661f" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow-axis)"/>
+<text x="207.0" y="340.0" font-size="11.5" fill="#33598c" text-anchor="middle">128-bit</text>
+<line x1="535" y1="526" x2="552" y2="526" stroke="#8f8678" stroke-width="1.4" stroke-dasharray="3 2"/>
+<text x="556.0" y="530.0" font-size="11.5" fill="#6f665b" text-anchor="start">resets both interconnects</text>
+<line x1="535" y1="544" x2="552" y2="544" stroke="#8f8678" stroke-width="1.4" stroke-dasharray="3 2"/>
+<text x="556.0" y="548.0" font-size="11.5" fill="#6f665b" text-anchor="start">resets dft_0, axi_dma_0, axi_dma_1</text>
+<rect x="24" y="82" width="152" height="354" rx="7" fill="#e9eef5" stroke="#7189ad" stroke-width="1.4"/>
+<text x="100.0" y="75.0" font-size="13.5" fill="#1f1e1a" text-anchor="middle" font-weight="bold">zynq_ultra_ps_e_0</text>
+<text x="100.0" y="451.0" font-size="11.5" fill="#6f665b" text-anchor="middle">zynq_ultra_ps_e 3.5</text>
+<text x="100.0" y="254.6" font-size="13" fill="#6f665b" text-anchor="middle">Processing</text>
+<text x="100.0" y="272.6" font-size="13" fill="#6f665b" text-anchor="middle">System</text>
+<rect x="238" y="82" width="108" height="90" rx="7" fill="#e9eef5" stroke="#7189ad" stroke-width="1.4"/>
+<text x="292.0" y="75.0" font-size="13.5" fill="#1f1e1a" text-anchor="middle" font-weight="bold">control_interconnect</text>
+<text x="292.0" y="187.0" font-size="11.5" fill="#6f665b" text-anchor="middle">axi_interconnect 2.1</text>
+<rect x="238" y="232" width="108" height="228" rx="7" fill="#e9eef5" stroke="#7189ad" stroke-width="1.4"/>
+<text x="292.0" y="225.0" font-size="13.5" fill="#1f1e1a" text-anchor="middle" font-weight="bold">memory_interconnect</text>
+<text x="292.0" y="475.0" font-size="11.5" fill="#6f665b" text-anchor="middle">axi_interconnect 2.1</text>
+<rect x="428" y="196" width="134" height="108" rx="7" fill="#e9eef5" stroke="#7189ad" stroke-width="1.4"/>
+<text x="495.0" y="189.0" font-size="13.5" fill="#1f1e1a" text-anchor="middle" font-weight="bold">axi_dma_0</text>
+<text x="495.0" y="319.0" font-size="11.5" fill="#6f665b" text-anchor="middle">axi_dma 7.1</text>
+<rect x="428" y="352" width="134" height="108" rx="7" fill="#e9eef5" stroke="#7189ad" stroke-width="1.4"/>
+<text x="495.0" y="345.0" font-size="13.5" fill="#1f1e1a" text-anchor="middle" font-weight="bold">axi_dma_1</text>
+<text x="495.0" y="475.0" font-size="11.5" fill="#6f665b" text-anchor="middle">axi_dma 7.1</text>
+<rect x="642" y="82" width="154" height="378" rx="7" fill="#dcefe3" stroke="#3f8a62" stroke-width="2.6"/>
+<text x="719.0" y="75.0" font-size="13.5" fill="#2f6b4b" text-anchor="middle" font-weight="bold">dft_0</text>
+<text x="719.0" y="475.0" font-size="11.5" fill="#6f665b" text-anchor="middle">Vitis HLS IP · dft 1.0</text>
+<text x="719.0" y="158.0" font-size="15" fill="#2f6b4b" text-anchor="middle" font-weight="bold">Vitis HLS</text>
+<text x="719.0" y="178.0" font-size="15" fill="#2f6b4b" text-anchor="middle" font-weight="bold">accelerator</text>
+<text x="719.0" y="318.0" font-size="11.5" fill="#6f665b" text-anchor="middle">AXI-Lite control</text>
+<text x="719.0" y="334.0" font-size="11.5" fill="#6f665b" text-anchor="middle">at 0x8002_0000</text>
+<rect x="238" y="508" width="292" height="72" rx="7" fill="#e9eef5" stroke="#7189ad" stroke-width="1.4"/>
+<text x="384.0" y="501.0" font-size="13.5" fill="#1f1e1a" text-anchor="middle" font-weight="bold">rst_100m</text>
+<text x="384.0" y="595.0" font-size="11.5" fill="#6f665b" text-anchor="middle">proc_sys_reset 5.0</text>
+<rect x="24" y="544" width="152" height="36" rx="7" fill="#e9eef5" stroke="#7189ad" stroke-width="1.4"/>
+<text x="100.0" y="537.0" font-size="13.5" fill="#1f1e1a" text-anchor="middle" font-weight="bold">clock_locked</text>
+<text x="100.0" y="595.0" font-size="11.5" fill="#6f665b" text-anchor="middle">xlconstant 1.1</text>
+<rect x="171.5" y="113.5" width="9" height="9" rx="1.5" fill="#33598c"/>
+<text x="167.0" y="122.3" font-size="12" fill="#1f1e1a" text-anchor="end">M_AXI_HPM0_LPD</text>
+<rect x="171.5" y="341.5" width="9" height="9" rx="1.5" fill="#33598c"/>
+<text x="167.0" y="350.3" font-size="12" fill="#1f1e1a" text-anchor="end">S_AXI_HP0_FPD</text>
+<line x1="176" y1="400" x2="183" y2="400" stroke="#8f8678" stroke-width="1.6"/>
+<text x="167.0" y="404.0" font-size="11" fill="#1f1e1a" text-anchor="end">pl_clk0</text>
+<line x1="176" y1="418" x2="183" y2="418" stroke="#8f8678" stroke-width="1.6"/>
+<text x="167.0" y="422.0" font-size="11" fill="#1f1e1a" text-anchor="end">pl_resetn0</text>
+<rect x="341.5" y="95.5" width="9" height="9" rx="1.5" fill="#33598c"/>
+<text x="337.0" y="104.3" font-size="12" fill="#1f1e1a" text-anchor="end">M00_AXI</text>
+<rect x="233.5" y="113.5" width="9" height="9" rx="1.5" fill="#33598c"/>
+<text x="247.0" y="122.3" font-size="12" fill="#1f1e1a" text-anchor="start">S00_AXI</text>
+<rect x="341.5" y="131.5" width="9" height="9" rx="1.5" fill="#33598c"/>
+<text x="337.0" y="140.3" font-size="12" fill="#1f1e1a" text-anchor="end">M01_AXI</text>
+<rect x="341.5" y="149.5" width="9" height="9" rx="1.5" fill="#33598c"/>
+<text x="337.0" y="158.3" font-size="12" fill="#1f1e1a" text-anchor="end">M02_AXI</text>
+<rect x="233.5" y="341.5" width="9" height="9" rx="1.5" fill="#33598c"/>
+<text x="247.0" y="350.3" font-size="12" fill="#1f1e1a" text-anchor="start">M00_AXI</text>
+<rect x="341.5" y="245.5" width="9" height="9" rx="1.5" fill="#33598c"/>
+<text x="337.0" y="254.3" font-size="12" fill="#1f1e1a" text-anchor="end">S00_AXI</text>
+<rect x="341.5" y="281.5" width="9" height="9" rx="1.5" fill="#33598c"/>
+<text x="337.0" y="290.3" font-size="12" fill="#1f1e1a" text-anchor="end">S01_AXI</text>
+<rect x="341.5" y="401.5" width="9" height="9" rx="1.5" fill="#33598c"/>
+<text x="337.0" y="410.3" font-size="12" fill="#1f1e1a" text-anchor="end">S02_AXI</text>
+<rect x="341.5" y="437.5" width="9" height="9" rx="1.5" fill="#33598c"/>
+<text x="337.0" y="446.3" font-size="12" fill="#1f1e1a" text-anchor="end">S03_AXI</text>
+<rect x="423.5" y="209.5" width="9" height="9" rx="1.5" fill="#33598c"/>
+<text x="437.0" y="218.3" font-size="12" fill="#1f1e1a" text-anchor="start">S_AXI_LITE</text>
+<rect x="557.5" y="227.5" width="9" height="9" rx="1.5" fill="#c0661f"/>
+<text x="553.0" y="236.3" font-size="12" fill="#1f1e1a" text-anchor="end">M_AXIS_MM2S</text>
+<rect x="423.5" y="245.5" width="9" height="9" rx="1.5" fill="#33598c"/>
+<text x="437.0" y="254.3" font-size="12" fill="#1f1e1a" text-anchor="start">M_AXI_MM2S</text>
+<rect x="557.5" y="263.5" width="9" height="9" rx="1.5" fill="#c0661f"/>
+<text x="553.0" y="272.3" font-size="12" fill="#1f1e1a" text-anchor="end">S_AXIS_S2MM</text>
+<rect x="423.5" y="281.5" width="9" height="9" rx="1.5" fill="#33598c"/>
+<text x="437.0" y="290.3" font-size="12" fill="#1f1e1a" text-anchor="start">M_AXI_S2MM</text>
+<rect x="423.5" y="365.5" width="9" height="9" rx="1.5" fill="#33598c"/>
+<text x="437.0" y="374.3" font-size="12" fill="#1f1e1a" text-anchor="start">S_AXI_LITE</text>
+<rect x="557.5" y="383.5" width="9" height="9" rx="1.5" fill="#c0661f"/>
+<text x="553.0" y="392.3" font-size="12" fill="#1f1e1a" text-anchor="end">M_AXIS_MM2S</text>
+<rect x="423.5" y="401.5" width="9" height="9" rx="1.5" fill="#33598c"/>
+<text x="437.0" y="410.3" font-size="12" fill="#1f1e1a" text-anchor="start">M_AXI_MM2S</text>
+<rect x="557.5" y="419.5" width="9" height="9" rx="1.5" fill="#c0661f"/>
+<text x="553.0" y="428.3" font-size="12" fill="#1f1e1a" text-anchor="end">S_AXIS_S2MM</text>
+<rect x="423.5" y="437.5" width="9" height="9" rx="1.5" fill="#33598c"/>
+<text x="437.0" y="446.3" font-size="12" fill="#1f1e1a" text-anchor="start">M_AXI_S2MM</text>
+<rect x="637.5" y="95.5" width="9" height="9" rx="1.5" fill="#33598c"/>
+<text x="651.0" y="104.3" font-size="12" fill="#1f1e1a" text-anchor="start">s_axi_control</text>
+<rect x="637.5" y="227.5" width="9" height="9" rx="1.5" fill="#c0661f"/>
+<text x="651.0" y="236.3" font-size="12" fill="#1f1e1a" text-anchor="start">imag_in</text>
+<rect x="637.5" y="263.5" width="9" height="9" rx="1.5" fill="#c0661f"/>
+<text x="651.0" y="272.3" font-size="12" fill="#1f1e1a" text-anchor="start">imag_out</text>
+<rect x="637.5" y="383.5" width="9" height="9" rx="1.5" fill="#c0661f"/>
+<text x="651.0" y="392.3" font-size="12" fill="#1f1e1a" text-anchor="start">real_in</text>
+<rect x="637.5" y="419.5" width="9" height="9" rx="1.5" fill="#c0661f"/>
+<text x="651.0" y="428.3" font-size="12" fill="#1f1e1a" text-anchor="start">real_out</text>
+<line x1="238" y1="526" x2="231" y2="526" stroke="#8f8678" stroke-width="1.6"/>
+<text x="247.0" y="530.0" font-size="11" fill="#1f1e1a" text-anchor="start">slowest_sync_clk</text>
+<line x1="238" y1="544" x2="231" y2="544" stroke="#8f8678" stroke-width="1.6"/>
+<text x="247.0" y="548.0" font-size="11" fill="#1f1e1a" text-anchor="start">ext_reset_in</text>
+<line x1="238" y1="562" x2="231" y2="562" stroke="#8f8678" stroke-width="1.6"/>
+<text x="247.0" y="566.0" font-size="11" fill="#1f1e1a" text-anchor="start">dcm_locked</text>
+<line x1="530" y1="526" x2="537" y2="526" stroke="#8f8678" stroke-width="1.6"/>
+<text x="521.0" y="530.0" font-size="11" fill="#1f1e1a" text-anchor="end">interconnect_aresetn</text>
+<line x1="530" y1="544" x2="537" y2="544" stroke="#8f8678" stroke-width="1.6"/>
+<text x="521.0" y="548.0" font-size="11" fill="#1f1e1a" text-anchor="end">peripheral_aresetn</text>
+<line x1="176" y1="562" x2="183" y2="562" stroke="#8f8678" stroke-width="1.6"/>
+<text x="167.0" y="566.0" font-size="11" fill="#1f1e1a" text-anchor="end">dout</text>
+<path d="M 24 628 L 50 628" stroke="#33598c" stroke-width="2.6" marker-end="url(#arrow-aximm)"/>
+<text x="60.0" y="632.5" font-size="12.0" fill="#1f1e1a" text-anchor="start">AXI memory-mapped, master to slave</text>
+<path d="M 314.0 628 L 340.0 628" stroke="#c0661f" stroke-width="2.6" marker-end="url(#arrow-axis)"/>
+<text x="350.0" y="632.5" font-size="12.0" fill="#1f1e1a" text-anchor="start">AXI4-Stream, 32-bit</text>
+<path d="M 496.0 628 L 522.0 628" stroke="#8f8678" stroke-width="1.4" marker-end="url(#arrow-sig)"/>
+<text x="532.0" y="632.5" font-size="12.0" fill="#1f1e1a" text-anchor="start">clock, reset</text>
+<text x="24.0" y="662.0" font-size="11.5" fill="#6f665b" text-anchor="start">pl_clk0 (100 MHz) drives all 21 clock pins; only its wire to rst_100m is drawn. Unused interrupt pins are left out.</text>
+</svg>

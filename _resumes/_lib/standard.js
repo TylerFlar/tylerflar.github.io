@@ -72,7 +72,8 @@ function ancestors(key) {
 
 /**
  * The key of everything a resolved document prints: "id" for an entry,
- * "id.sub" for a subproject, "id.bullet" and "id.sub.bullet" for bullets.
+ * "id.sub" for a subproject, "id.bullet" and "id.sub.bullet" for bullets, and
+ * "id.rewording" for another wording of its tagline or note it picks.
  * cv.yaml's off list uses the same keys.
  */
 function printedKeys(variant) {
@@ -80,6 +81,7 @@ function printedKeys(variant) {
     for (const section of variant.sections) {
         for (const entry of section.entries || []) {
             keys.push(entry.id);
+            for (const id of entry.pickedRewordings || []) keys.push(`${entry.id}.${id}`);
             for (const bullet of entry.bullets || []) keys.push(`${entry.id}.${bullet.id}`);
             for (const sub of entry.subprojects || []) {
                 keys.push(`${entry.id}.${sub.id}`);

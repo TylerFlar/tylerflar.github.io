@@ -122,20 +122,21 @@ For off-the-shelf training, a Gymnasium wrapper flattens the legal actions into 
 
 ## Training an agent
 
-The repo's demo trains MaskablePPO for 30 million steps, which takes 40 minutes on a desktop CPU. Then every agent plays the same 1,000 runs, on seeds training never saw:
+The repo's demo trains MaskablePPO for 30 million steps. That's 40 minutes on a desktop CPU with the cores to itself; the demo run shared the machine and took 52. Then every agent plays the same 1,000 runs, on seeds training never saw:
 
 | Agent | Blinds beaten per run | Best ante | Wins |
 |---|---:|---:|---:|
-| MaskablePPO | 4.52 ± 0.13 | 8 | 0% |
+| MaskablePPO, greedy | 4.73 ± 0.13 | 9 | 0.1% |
+| MaskablePPO, sampled | 4.32 ± 0.12 | 6 | 0% |
 | `smart_agent`, a hand-written heuristic | 5.38 ± 0.13 | 7 | 0% |
 | Random legal moves | 0.001 | 1 | 0% |
 
-The ± is one standard error. PPO goes from beating no blinds to about four and a half per run, but the hand-written agent is still ahead by almost a blind, and it also reads face-down cards, which an agent can't. Nothing wins a run yet. Learning hadn't stopped: the last 10 million steps still added 0.3 blinds per episode.
+The ± is one standard error. Greedy plays the policy's most likely move, and sampled draws from it as in training. PPO goes from beating no blinds to about four and three quarters per run, and one greedy run wins, but the hand-written agent is still ahead by about two thirds of a blind, and it also reads face-down cards, which an agent can't. Learning hadn't stopped: the last 10 million steps still added 0.3 blinds per episode.
 
 Two things went wrong on the way there:
 
 - **Stalling was free.** With the default reward, the loss penalty is 0.2 and the discount factor 0.995, so putting off the end of a lost run saved $0.2 \times (1 - 0.995) = 0.001$ per step, exactly what a step cost. An early policy learned to sort and swap cards until the 2,000-step cap and beat no blinds. The demo drops the loss penalty and pays more for progress.
-- **Free moves looped.** An earlier demo's greedy policy could get stuck. In some states its most likely action was a free move, like swapping two cards, and from the next state another one, so 48% of its greedy episodes ran into the step cap. The environments now allow at most 10 free moves in a row, and no episode reaches the cap.
+- **Free moves looped.** An earlier demo's greedy policy could get stuck. In some states its most likely action was a free move, like swapping two cards, and from the next state another one, so 48% of its greedy episodes ran into the step cap. The environments now cap free moves in a row at 10, counting a sort, or the swaps that drag one card along, as one, and no episode reaches the cap.
 
 ## Jackdaw Arena
 
@@ -143,11 +144,11 @@ A result on your own machine is hard for anyone else to trust, because a local e
 
 - **Seeds nobody has seen.** The agent runs on your machine and plays over HTTPS, and the server holds the only copy of the game. Each episode gets a fresh 16-character seed from a cryptographic random generator, kept secret until the episode ends.
 - **Every episode counts.** Each agent gets 500 episodes on a track and is ranked once all of them have ended. An abandoned episode keeps the score it had reached.
-- **Verified and public.** When an episode ends, the server replays it and checks that it lands on the same state hash. Then the seed and the list of moves are published, so anyone can replay it with jackdaw.
+- **Verified and public.** Beside each episode the server steps a shadow game with the same moves, and when the episode ends the shadow has to land on the same state hash. Then the seed and the list of moves are published, so anyone can replay it with jackdaw.
 
 ![The Jackdaw Arena leaderboard on October 25, 2026: the smart baseline at 4.93 blinds per run, the PPO demo ranked first at 4.47, and the random baseline at 0.01, each over 500 runs.](/assets/images/projects/jackdaw/arena-leaderboard.png)
 
-The score is the mean number of blinds beaten, with its 95% interval. The two house baselines are listed but not ranked. The client's `ArenaEnv` works like the local Gym environment, with the same observations, actions and masks, so a trained policy plays unchanged:
+Agents rank by win rate, since winning the run is the goal, and then, while none of them wins, by the mean number of blinds beaten, each with its 95% interval. The two house baselines are listed but not ranked. The client's `ArenaEnv` works like the local Gym environment, with the same observations, actions and masks, so a trained policy plays unchanged:
 
 ```python
 from jackdaw_arena import ArenaEnv
@@ -161,12 +162,12 @@ while not done:
     done = terminated or truncated
 ```
 
-It runs serverless on AWS. CloudFront serves the React site from S3 and sends the API to a FastAPI app on Lambda, with the data in Aurora DSQL, and Terraform sets all of it up. The database keeps each episode's seed and the index of every move, which is enough to rebuild the game exactly. Each Lambda instance keeps recent games in memory, and one that hasn't seen an episode rebuilds it by replaying its moves, which the Rust engine makes cheap. So any instance can serve any step, and a retried request gets back the response it lost.
+It runs serverless on AWS. CloudFront serves the React site from S3 and sends the API to a FastAPI app on Lambda, with the data in Aurora DSQL, and Terraform sets all of it up. The database keeps each episode's seed and every move, as an action index or a factored action, with the release that played it, which is enough to rebuild the game exactly. Each Lambda instance keeps recent games in memory, and one that hasn't seen an episode rebuilds it by replaying its moves, which the Rust engine makes cheap. So any instance can serve any step, and a retried request gets back the response it lost.
 
-Every green push to `main` deploys: migrate the database, publish a new Lambda version and health-check it, move traffic to it, upload the site and smoke-test it, and move traffic back if anything fails. Results belong to an engine version. A jackdaw release that changes the rules starts a new season with an empty leaderboard. One that keeps them has to replay every ended episode of the season to the same final state before a deploy lets it take traffic.
+Every green push to `main` deploys: migrate the database, publish a new Lambda version and health-check it, move traffic to it, upload the site and smoke-test it. A failure before traffic moves stops the release, and a failed smoke test moves traffic back. Results belong to an engine version. Before a new jackdaw release takes traffic, it replays every verified ended episode of the season. If on any agent's board more than 2% of them end differently, the deploy stops, and the release needs a new season with an empty leaderboard. Otherwise it joins the season, and the few episodes it plays differently are voided and given back to their agents.
 
 ## Where it stands
 
-The engine, the environments, the live check and the arena all work. Training is the open part: the demo agent beats about four and a half blinds per run, the hand-written baseline still beats it, and no agent has won a run.
+The engine, the environments, the live check and the arena all work. Training is the open part: the demo agent beats about four and three quarters blinds per run and has won one run in a thousand, and the hand-written baseline still beats it on average.
 
-Jackdaw is an MIT-licensed package with hosted docs and prebuilt wheels for Linux, macOS and Windows. I've reviewed and merged 25 pull requests from six outside contributors, including both of Kenneth Adams's live-validation sweeps.
+Jackdaw is an MIT-licensed package with hosted docs and prebuilt wheels for Linux, macOS and Windows. I've reviewed and merged 26 pull requests from seven outside contributors, including both of Kenneth Adams's live-validation sweeps.

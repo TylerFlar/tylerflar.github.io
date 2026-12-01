@@ -116,8 +116,13 @@ test("only prose is linted in markdown, and line numbers survive", () => {
     assert.match(prose, /\[a link\]/);
 });
 
-test("master.yaml reads plainly: bullets, notes, taglines, awards, the research line", () => {
-    const master = loadMaster();
+/**
+ * The voice lint's hits in a master.yaml record: every bullet, note, tagline,
+ * award and the research line, and each other wording of a tagline or note
+ * (an entry's `rewordings`), held to its field's rules the way a bullet that
+ * rewords another is held to a bullet's.
+ */
+function recordHits(master) {
     const hits = [];
     const check = (text, where, isBullet, alt = false) => {
         for (const hit of findTells(text)) hits.push({ where, ...hit });
@@ -137,11 +142,22 @@ test("master.yaml reads plainly: bullets, notes, taglines, awards, the research 
         for (const [i, note] of (entry.notes || []).entries())
             check(note, `${where} note ${i + 1}`);
     };
+    // Another wording of a tagline is plain text, and of a note, a bullet.
+    const rewordings = (entry, where) => {
+        for (const rewording of entry.rewordings || []) {
+            check(
+                rewording.text,
+                `${where} ${rewording.rewords} rewording ${rewording.id}`,
+                rewording.rewords === "note"
+            );
+        }
+    };
     for (const [kind, entries] of groups) {
         for (const entry of entries) {
             notes(entry, `${kind} ${entry.id}`);
             for (const sub of entry.subprojects || []) notes(sub, `${kind} ${entry.id}/${sub.id}`);
             if (entry.tagline) check(entry.tagline, `${kind} ${entry.id} tagline`);
+            rewordings(entry, `${kind} ${entry.id}`);
             for (const bullet of entry.bullets || []) {
                 check(bullet.text, `${kind} ${entry.id}/${bullet.id}`, true, bullet.alt);
             }
@@ -160,13 +176,42 @@ test("master.yaml reads plainly: bullets, notes, taglines, awards, the research 
     for (const pub of master.publications) {
         if (pub.note) check(pub.note, `publication ${pub.id} note`, true);
         notes(pub, `publication ${pub.id}`);
+        rewordings(pub, `publication ${pub.id}`);
     }
-    for (const award of master.awards) {
+    for (const award of master.awards || []) {
         check(award.name, `award ${award.id} name`);
         if (award.note) check(award.note, `award ${award.id} note`, true);
+        rewordings(award, `award ${award.id}`);
     }
     if (master.researchInterests) check(master.researchInterests, "researchInterests");
+    return hits;
+}
+
+test("master.yaml reads plainly: bullets, notes, taglines, awards, the research line", () => {
+    const hits = recordHits(loadMaster());
     assert.equal(hits.length, 0, `master.yaml has ${hits.length} tells:\n${report(hits)}`);
+});
+
+test("another wording of a tagline or note is held to that field's rules", () => {
+    const record = (project, paper) => ({
+        roles: [],
+        volunteering: [],
+        projects: [{ id: "p", tagline: "Platform for agents", bullets: [], ...project }],
+        publications: [{ id: "c", note: "Contribution: the module.", ...paper }]
+    });
+    const where = (hits) => hits.map((hit) => `${hit.where}: ${hit.reason}`);
+    const tagline = (text) =>
+        where(recordHits(record({ rewordings: [{ id: "x", rewords: "tagline", text }] })));
+    const note = (text) =>
+        where(recordHits(record({}, { rewordings: [{ id: "x", rewords: "note", text }] })));
+    assert.deepEqual(tagline("Agent platform that ran jobs"), []);
+    assert.deepEqual(note("Contribution: the module in C and C++ (ROS)."), []);
+    // A tagline's is held to the voice lint.
+    assert.match(tagline("A cutting-edge agent platform")[0], /^project p tagline rewording x: /);
+    // A note's to the bullet rules too, like the note it rewords.
+    assert.match(note("Contribution: the module; and more.")[0], /note rewording x: .*semicolon/);
+    assert.match(note(`Contribution: ${"the module ".repeat(25)}`)[0], /at most 220/);
+    assert.match(note("Contribution: the module, leveraging ROS.")[0], /note rewording x: /);
 });
 
 test("profile.yaml reads plainly", () => {

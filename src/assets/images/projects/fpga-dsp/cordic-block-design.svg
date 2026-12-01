@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 474" width="820" height="474" role="img" aria-labelledby="t d" font-family="'DejaVu Sans', Verdana, Geneva, sans-serif">
+<title id="t">CORDIC overlay block design</title>
+<desc id="d">Block design of the CORDIC overlay, read from cordiccart2pol.hwh. The Zynq UltraScale+ processing system&#x27;s M_AXI_HPM0_LPD port drives control_interconnect, whose M00_AXI port reaches the cordiccart2pol_0 HLS accelerator&#x27;s s_axi_control port. The processor writes x and y and reads r and theta through those registers. There are no DMAs or streams. rst_100m, fed by pl_clk0, pl_resetn0 and the clock_locked constant, resets the interconnect and the accelerator.</desc>
+<defs><marker id="arrow-aximm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#33598c"/></marker><marker id="arrow-axis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c0661f"/></marker><marker id="arrow-sig" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#8f8678"/></marker></defs>
+<rect width="820" height="474" fill="#f7f4ef"/>
+
+<text x="24" y="32" font-size="17" font-weight="bold" fill="#1f1e1a">CORDIC overlay: the block design in cordiccart2pol.hwh</text>
+<text x="24" y="52" font-size="12.5" fill="#6f665b">xczu3eg (AUP-ZU3 board), Vivado 2024.2</text>
+<path d="M 181.0 200.0 L 214.0 200.0 L 214.0 318.0 L 233.0 318.0" fill="none" stroke="#f7f4ef" stroke-width="5.9" stroke-linejoin="round"/>
+<path d="M 181.0 200.0 L 214.0 200.0 L 214.0 318.0 L 233.0 318.0" fill="none" stroke="#8f8678" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#arrow-sig)"/>
+<path d="M 181.0 218.0 L 198.0 218.0 L 198.0 336.0 L 233.0 336.0" fill="none" stroke="#f7f4ef" stroke-width="5.9" stroke-linejoin="round"/>
+<path d="M 181.0 218.0 L 198.0 218.0 L 198.0 336.0 L 233.0 336.0" fill="none" stroke="#8f8678" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#arrow-sig)"/>
+<path d="M 181.0 354.0 L 233.0 354.0" fill="none" stroke="#f7f4ef" stroke-width="5.9" stroke-linejoin="round"/>
+<path d="M 181.0 354.0 L 233.0 354.0" fill="none" stroke="#8f8678" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#arrow-sig)"/>
+<path d="M 181.0 118.0 L 233.0 118.0" fill="none" stroke="#f7f4ef" stroke-width="7.1" stroke-linejoin="round"/>
+<path d="M 181.0 118.0 L 233.0 118.0" fill="none" stroke="#33598c" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow-aximm)"/>
+<path d="M 351.0 100.0 L 465.0 100.0" fill="none" stroke="#f7f4ef" stroke-width="7.1" stroke-linejoin="round"/>
+<path d="M 351.0 100.0 L 465.0 100.0" fill="none" stroke="#33598c" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow-aximm)"/>
+<line x1="535" y1="318" x2="552" y2="318" stroke="#8f8678" stroke-width="1.4" stroke-dasharray="3 2"/>
+<text x="556.0" y="322.0" font-size="11.5" fill="#6f665b" text-anchor="start">resets control_interconnect</text>
+<line x1="535" y1="336" x2="552" y2="336" stroke="#8f8678" stroke-width="1.4" stroke-dasharray="3 2"/>
+<text x="556.0" y="340.0" font-size="11.5" fill="#6f665b" text-anchor="start">resets cordiccart2pol_0</text>
+<rect x="24" y="82" width="152" height="160" rx="7" fill="#e9eef5" stroke="#7189ad" stroke-width="1.4"/>
+<text x="100.0" y="75.0" font-size="13.5" fill="#1f1e1a" text-anchor="middle" font-weight="bold">zynq_ultra_ps_e_0</text>
+<text x="100.0" y="257.0" font-size="11.5" fill="#6f665b" text-anchor="middle">zynq_ultra_ps_e 3.5</text>
+<text x="100.0" y="157.6" font-size="13" fill="#6f665b" text-anchor="middle">Processing</text>
+<text x="100.0" y="175.6" font-size="13" fill="#6f665b" text-anchor="middle">System</text>
+<rect x="238" y="82" width="108" height="72" rx="7" fill="#e9eef5" stroke="#7189ad" stroke-width="1.4"/>
+<text x="292.0" y="75.0" font-size="13.5" fill="#1f1e1a" text-anchor="middle" font-weight="bold">control_interconnect</text>
+<text x="292.0" y="169.0" font-size="11.5" fill="#6f665b" text-anchor="middle">axi_interconnect 2.1</text>
+<rect x="470" y="82" width="240" height="150" rx="7" fill="#dcefe3" stroke="#3f8a62" stroke-width="2.6"/>
+<text x="590.0" y="75.0" font-size="13.5" fill="#2f6b4b" text-anchor="middle" font-weight="bold">cordiccart2pol_0</text>
+<text x="590.0" y="247.0" font-size="11.5" fill="#6f665b" text-anchor="middle">Vitis HLS IP · cordiccart2pol 1.0</text>
+<text x="590.0" y="148.0" font-size="15" fill="#2f6b4b" text-anchor="middle" font-weight="bold">Vitis HLS accelerator</text>
+<text x="590.0" y="180.0" font-size="11.5" fill="#6f665b" text-anchor="middle">AXI-Lite registers at 0x8000_0000:</text>
+<text x="590.0" y="197.0" font-size="11.5" fill="#6f665b" text-anchor="middle">x, y written by the PS,</text>
+<text x="590.0" y="214.0" font-size="11.5" fill="#6f665b" text-anchor="middle">r, theta read back</text>
+<rect x="238" y="300" width="292" height="72" rx="7" fill="#e9eef5" stroke="#7189ad" stroke-width="1.4"/>
+<text x="384.0" y="293.0" font-size="13.5" fill="#1f1e1a" text-anchor="middle" font-weight="bold">rst_100m</text>
+<text x="384.0" y="387.0" font-size="11.5" fill="#6f665b" text-anchor="middle">proc_sys_reset 5.0</text>
+<rect x="24" y="336" width="152" height="36" rx="7" fill="#e9eef5" stroke="#7189ad" stroke-width="1.4"/>
+<text x="100.0" y="329.0" font-size="13.5" fill="#1f1e1a" text-anchor="middle" font-weight="bold">clock_locked</text>
+<text x="100.0" y="387.0" font-size="11.5" fill="#6f665b" text-anchor="middle">xlconstant 1.1</text>
+<rect x="171.5" y="113.5" width="9" height="9" rx="1.5" fill="#33598c"/>
+<text x="167.0" y="122.3" font-size="12" fill="#1f1e1a" text-anchor="end">M_AXI_HPM0_LPD</text>
+<line x1="176" y1="200" x2="183" y2="200" stroke="#8f8678" stroke-width="1.6"/>
+<text x="167.0" y="204.0" font-size="11" fill="#1f1e1a" text-anchor="end">pl_clk0</text>
+<line x1="176" y1="218" x2="183" y2="218" stroke="#8f8678" stroke-width="1.6"/>
+<text x="167.0" y="222.0" font-size="11" fill="#1f1e1a" text-anchor="end">pl_resetn0</text>
+<rect x="341.5" y="95.5" width="9" height="9" rx="1.5" fill="#33598c"/>
+<text x="337.0" y="104.3" font-size="12" fill="#1f1e1a" text-anchor="end">M00_AXI</text>
+<rect x="233.5" y="113.5" width="9" height="9" rx="1.5" fill="#33598c"/>
+<text x="247.0" y="122.3" font-size="12" fill="#1f1e1a" text-anchor="start">S00_AXI</text>
+<rect x="465.5" y="95.5" width="9" height="9" rx="1.5" fill="#33598c"/>
+<text x="479.0" y="104.3" font-size="12" fill="#1f1e1a" text-anchor="start">s_axi_control</text>
+<line x1="238" y1="318" x2="231" y2="318" stroke="#8f8678" stroke-width="1.6"/>
+<text x="247.0" y="322.0" font-size="11" fill="#1f1e1a" text-anchor="start">slowest_sync_clk</text>
+<line x1="238" y1="336" x2="231" y2="336" stroke="#8f8678" stroke-width="1.6"/>
+<text x="247.0" y="340.0" font-size="11" fill="#1f1e1a" text-anchor="start">ext_reset_in</text>
+<line x1="238" y1="354" x2="231" y2="354" stroke="#8f8678" stroke-width="1.6"/>
+<text x="247.0" y="358.0" font-size="11" fill="#1f1e1a" text-anchor="start">dcm_locked</text>
+<line x1="530" y1="318" x2="537" y2="318" stroke="#8f8678" stroke-width="1.6"/>
+<text x="521.0" y="322.0" font-size="11" fill="#1f1e1a" text-anchor="end">interconnect_aresetn</text>
+<line x1="530" y1="336" x2="537" y2="336" stroke="#8f8678" stroke-width="1.6"/>
+<text x="521.0" y="340.0" font-size="11" fill="#1f1e1a" text-anchor="end">peripheral_aresetn</text>
+<line x1="176" y1="354" x2="183" y2="354" stroke="#8f8678" stroke-width="1.6"/>
+<text x="167.0" y="358.0" font-size="11" fill="#1f1e1a" text-anchor="end">dout</text>
+<path d="M 24 418 L 50 418" stroke="#33598c" stroke-width="2.6" marker-end="url(#arrow-aximm)"/>
+<text x="60.0" y="422.5" font-size="12.0" fill="#1f1e1a" text-anchor="start">AXI memory-mapped, master to slave</text>
+<path d="M 314.0 418 L 340.0 418" stroke="#8f8678" stroke-width="1.4" marker-end="url(#arrow-sig)"/>
+<text x="350.0" y="422.5" font-size="12.0" fill="#1f1e1a" text-anchor="start">clock, reset</text>
+<text x="24.0" y="450.0" font-size="11.5" fill="#6f665b" text-anchor="start">pl_clk0 (100 MHz) drives all 6 clock pins; only its wire to rst_100m is drawn. The unused interrupt pin is left out.</text>
+</svg>

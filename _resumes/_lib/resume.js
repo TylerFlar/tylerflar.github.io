@@ -27,6 +27,8 @@
  *         tasque: { tagline: ..., bullets: [experiment] }   a reworded tagline
  *     - Publications:
  *         chaser: { note: ... }     a reworded note, on a paper or an award
+ *         chaser: { note: ros }     or one of master.yaml's other wordings
+ *                                   of it (the entry's `rewordings`), by id
  *     - Skills: [languages, { cloud: ["AWS (Lambda, S3)", Docker] }]
  *                                   skill groups by key, or some of a group's items,
  *                                   and some of the names in a skill's parentheses;
@@ -47,7 +49,7 @@
  * resume is deleting lines and reordering the rest (see _apply.js).
  */
 
-const { loadInterests, resolveCv } = require("./load.js");
+const { loadInterests, resolveCv, REWORDING_ID } = require("./load.js");
 const { normalizeBulletText } = require("./markup.js");
 const { findTells, bulletProblems } = require("./voice.js");
 const { loadProjectPages } = require("./pages.js");
@@ -118,6 +120,18 @@ function bulletMenu(entry) {
     return [own.length ? own.join(", ") : null, subs.length ? subs.join(", ") : null]
         .filter(Boolean)
         .join("; ");
+}
+
+/** master.yaml's other wordings of an entry's tagline or note (its `rewordings`). */
+const rewordingsOf = (entry, field) =>
+    (entry.rewordings || []).filter((rewording) => rewording.rewords === field);
+
+/** "Its other wordings of the note: ros, spot" for an error message or a scaffold comment. */
+function rewordingMenu(entry, field) {
+    const ids = rewordingsOf(entry, field).map((rewording) => rewording.id);
+    return ids.length
+        ? `Its other wordings of the ${field}: ${ids.join(", ")}`
+        : `It has no other wording of the ${field}`;
 }
 
 /** The section a spec item names: a CV section title, "Interests", or "Title (kind)". */
@@ -279,18 +293,38 @@ function resolveEntries(kind, value, master, label, context) {
             }
         }
         const reworded = {};
+        // The ids of master.yaml's other wordings this picks, for cv.yaml's
+        // off list and the standard (printedKeys in standard.js).
+        const pickedRewordings = [];
         for (const field of ["tagline", "note"]) {
             if (options[field] === undefined) continue;
             if (typeof entry[field] !== "string") {
                 fail(`${where}: it has no ${field} on the CV to reword`);
             }
+            // master.yaml's own other wording, by its id, prints as master.yaml
+            // has it, like a bullet that rewords another.
+            const kept = rewordingsOf(entry, field);
+            const other = kept.find((rewording) => rewording.id === options[field]);
+            if (other) {
+                reworded[field] = other.text;
+                pickedRewordings.push(other.id);
+                continue;
+            }
+            if (typeof options[field] === "string" && REWORDING_ID.test(options[field].trim())) {
+                fail(
+                    `${where} ${field}: master.yaml has no other wording of its ${field} called ` +
+                        `"${options[field]}". ${rewordingMenu(entry, field)}. To reword it for ` +
+                        `this resume only, write the new ${field} out.`
+                );
+            }
             reworded[field] = wording(options[field], `${where} ${field}`);
             record(`${id} ${field}`, entry[field], reworded[field], field === "note");
         }
+        const picked = pickedRewordings.length ? { pickedRewordings } : {};
 
         if (WHOLE_KINDS.includes(kind)) {
             if (!isMap && selection !== "all") fail(`${where}: use "all"`);
-            return { kind, ...entry, ...reworded };
+            return { kind, ...entry, ...reworded, ...picked };
         }
         const reword = (bullet, text, ref) => {
             if (text === undefined) return bullet;
@@ -305,7 +339,13 @@ function resolveEntries(kind, value, master, label, context) {
         if (kind === "role" && Array.isArray(bullets) && !bullets.length) {
             return { kind, ...entry, bullets: [], subprojects: [] };
         }
-        return { kind, ...entry, ...reworded, ...pickBullets(entry, bullets, where, reword) };
+        return {
+            kind,
+            ...entry,
+            ...reworded,
+            ...picked,
+            ...pickBullets(entry, bullets, where, reword)
+        };
     });
 }
 
@@ -674,9 +714,11 @@ function scaffoldResume(
         '# "id: all" or a list of bullet ids. A subproject id takes all of it, and',
         '# subproject.bullet takes one of its bullets. A "(short)" bullet is the',
         '# one-line website summary, and "(rewords x)" marks another wording of',
-        "# bullet x, so pick one or the other. Name your own section with its kind,",
-        '# like "Teaching and Mentoring (role)", to mix entries from different CV',
-        "# sections.",
+        "# bullet x, so pick one or the other. One marked (rewords tagline) or",
+        "# (rewords note) is another wording of the tagline or note: pick it as",
+        '# "id: { tagline: its-id }" or "id: { note: its-id }". Name your own section',
+        '# with its kind, like "Teaching and Mentoring (role)", to mix entries from',
+        "# different CV sections.",
         "#",
         "# Give the entries this job cares about 2 or 3 bullets before a weakly",
         "# related one keeps its one. One it needs less shrinks to one bullet, then",
@@ -712,9 +754,12 @@ function scaffoldResume(
     const record = resolveCv(master);
     // What the CV prints of each entry, so a new resume starts from the CV's picks.
     const cvPicks = new Map();
+    // The other wordings of a tagline or note the CV prints, by id.
+    const cvWordings = new Map();
     for (const section of publicCv?.sections || []) {
         for (const entry of section.entries || []) {
             cvPicks.set(`${entry.kind}:${entry.id}`, bulletRefs(entry));
+            cvWordings.set(`${entry.kind}:${entry.id}`, entry.pickedRewordings || []);
         }
     }
     for (const section of master.sections) {
@@ -740,15 +785,32 @@ function scaffoldResume(
             const whole = WHOLE_KINDS.includes(section.kind);
             const budget = budgetOf(entry);
             const alone = source.oneBullet ? `; one bullet: ${source.oneBullet.join(", ")}` : "";
-            const menu = whole
-                ? ""
-                : `${budget === undefined ? "" : `budget ${budget}: `}${bulletMenu(source)}${alone}`;
-            const picks = whole
+            // The other wordings of its tagline or note, marked as a bullet's are.
+            const others = (source.rewordings || [])
+                .map((rewording) => `${rewording.id} (rewords ${rewording.rewords})`)
+                .join(", ");
+            const menu = [
+                whole
+                    ? ""
+                    : `${budget === undefined ? "" : `budget ${budget}: `}${bulletMenu(source)}${alone}`,
+                others
+            ]
+                .filter(Boolean)
+                .join("; ");
+            const bullets = whole
                 ? "all"
                 : scaffoldPicks(source, below, {
                       budget: budget ?? Infinity,
                       preferred: cvPicks.get(`${section.kind}:${entry.id}`) || []
                   });
+            // A wording the CV prints goes in, unless cv.yaml holds it below.
+            const worded = (cvWordings.get(`${section.kind}:${entry.id}`) || [])
+                .filter((id) => !below.has(`${entry.id}.${id}`))
+                .map((id) => source.rewordings.find((rewording) => rewording.id === id))
+                .map((rewording) => `${rewording.rewords}: ${rewording.id}`);
+            const picks = !worded.length
+                ? bullets
+                : `{ ${[...worded, ...(bullets === "all" ? [] : [`bullets: ${bullets}`])].join(", ")} }`;
             lines.push(`      ${entry.id}: ${picks}${menu ? `   # ${menu}` : ""}`);
         }
     }

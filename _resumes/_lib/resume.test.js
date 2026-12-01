@@ -3,11 +3,11 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const yaml = require("js-yaml");
-const { loadMaster, resolveCv } = require("./load.js");
+const { loadMaster, resolveCv, validateMaster } = require("./load.js");
 const { resolveResume, scaffoldResume } = require("./resume.js");
-const { resolvePublicCv } = require("./cv.js");
+const { resolvePublicCv, triageProblems } = require("./cv.js");
 const { renderResumeTex } = require("./render-tex.js");
-const { standardProblems } = require("./standard.js");
+const { standardProblems, printedKeys } = require("./standard.js");
 const { wordDiff } = require("./word-diff.js");
 const { normalizeBulletText } = require("./markup.js");
 
@@ -278,6 +278,221 @@ test("a project's tagline and a paper's note can be reworded too", () => {
         reworded(fromNotes.replace("70%", "90%")),
         /chaser note: "90%?" isn't in master\.yaml for chaser \(its text and notes\) or on its project page/
     );
+});
+
+/**
+ * A small record whose project and paper keep other wordings of their tagline
+ * and note, held apart from the real master.yaml so these pin the format alone.
+ */
+function rewordedRecord() {
+    return validateMaster({
+        sections: [
+            { title: "Experience", kind: "role", tracks: ["research"] },
+            { title: "Projects", kind: "project" },
+            { title: "Publications", kind: "publication" },
+            { title: "Education", kind: "education" },
+            { title: "Volunteering", kind: "volunteer" },
+            { title: "Skills", kind: "skills" }
+        ],
+        education: [
+            {
+                id: "ms",
+                school: "School",
+                degree: "M.S.",
+                field: "CS",
+                start: "2025-04",
+                end: "expected 2027-03"
+            }
+        ],
+        roles: [
+            {
+                id: "lab",
+                org: "Lab",
+                title: "Researcher",
+                track: "research",
+                start: "2025-09",
+                end: "2026-06",
+                skills: ["Python"],
+                bullets: [{ id: "a", text: "Built a rig." }]
+            }
+        ],
+        projects: [
+            {
+                id: "tool",
+                name: "Tool",
+                tagline: "Platform that runs agents as jobs",
+                start: "2026-01",
+                end: "2026-02",
+                bullets: [
+                    { id: "t", text: "Built a tool." },
+                    { id: "u", text: "Tested the tool." }
+                ],
+                rewordings: [
+                    { id: "directed", rewords: "tagline", text: "Platform that ran agents as jobs" }
+                ]
+            }
+        ],
+        publications: [
+            {
+                id: "paper",
+                title: "A Paper",
+                authors: "**A. Author**",
+                venue: "A Venue",
+                date: "2026-07",
+                note: "Contribution: the module, cutting interruptions by 70%.",
+                notes: ["The array was 4×4."],
+                rewordings: [
+                    {
+                        id: "ros",
+                        rewords: "note",
+                        text: "Contribution: the module in C and C++ (ROS), cutting interruptions by 70%."
+                    },
+                    {
+                        id: "array",
+                        rewords: "note",
+                        text: "Contribution: the module on a 4×4 array, cutting interruptions by 70%."
+                    }
+                ]
+            }
+        ],
+        volunteering: [],
+        skills: { languages: { label: "Languages", items: ["Python"] } }
+    });
+}
+
+test("a resume picks master.yaml's other wording of a tagline or note by its id", () => {
+    const record = rewordedRecord();
+    const build = (spec) => resolveResume(spec, record, "test", { pages: [] });
+    const resume = build({
+        sections: [
+            { Projects: { tool: { tagline: "directed", bullets: ["t"] } } },
+            { Publications: { paper: { note: "ros" } } }
+        ]
+    });
+    const [tool] = resume.sections[0].entries;
+    const [paper] = resume.sections[1].entries;
+    assert.equal(tool.tagline, "Platform that ran agents as jobs");
+    assert.deepEqual(bulletIds(tool), ["t"]);
+    assert.equal(
+        paper.note,
+        "Contribution: the module in C and C++ (ROS), cutting interruptions by 70%."
+    );
+    assert.match(renderResumeTex(resume), /\(ROS\), cutting interruptions/);
+    // It's master.yaml's wording, so it isn't a rewording for the build to diff,
+    // and it prints as a key of its own, for cv.yaml's off list and the standard.
+    assert.deepEqual(resume.rewordings, []);
+    assert.deepEqual(
+        printedKeys(resume).filter((key) => key.split(".").length > 1),
+        ["tool.directed", "tool.t", "paper.ros"]
+    );
+    // Without a pick, the field prints its own wording.
+    const plain = build({ sections: [{ Projects: { tool: "all" } }, "Publications"] });
+    assert.equal(plain.sections[0].entries[0].tagline, "Platform that runs agents as jobs");
+    assert.equal(
+        plain.sections[1].entries[0].note,
+        "Contribution: the module, cutting interruptions by 70%."
+    );
+    // New text is a rewording for this resume alone, as before, held to the
+    // record's numbers.
+    const inline = build({
+        sections: [{ Publications: { paper: { note: "Contribution: the module, in ROS." } } }]
+    });
+    assert.deepEqual(
+        inline.rewordings.map((change) => change.where),
+        ["paper note"]
+    );
+    assert.throws(
+        () =>
+            build({ sections: [{ Publications: { paper: { note: "Contribution: 90% less." } } }] }),
+        /paper note: "90%?" isn't in master\.yaml for paper/
+    );
+    // An id it doesn't have fails with the ones it does, the other field's too.
+    assert.throws(
+        () => build({ sections: [{ Publications: { paper: { note: "spot" } } }] }),
+        /paper note: master\.yaml has no other wording of its note called "spot"\. Its other wordings of the note: ros, array\./
+    );
+    assert.throws(
+        () => build({ sections: [{ Projects: { tool: { tagline: "ros" } } }] }),
+        /tool tagline: master\.yaml has no other wording of its tagline called "ros"\. Its other wordings of the tagline: directed\./
+    );
+});
+
+test("the CV can pick another wording by id, and has to place every one", () => {
+    const record = rewordedRecord();
+    const spec = (sections, room = {}) => ({ maxPages: 2, sections, off: { room } });
+    const problems = (picks) => triageProblems(record, picks, resolvePublicCv(record, picks));
+    const all = ["Experience", "Projects", "Publications", "Education", "Skills"];
+    // A bare title prints the original, and leaves each other wording to place.
+    const unplaced = problems(spec(all));
+    assert.equal(unplaced.length, 1);
+    assert.match(
+        unplaced[0],
+        /not placed yet: tagline rewording "tool\.directed", note rewording "paper\.ros", note rewording "paper\.array"/
+    );
+    const room = {
+        "tool.directed": "Another wording of the tagline.",
+        "paper.ros": "Another wording of the note.",
+        "paper.array": "Another wording of the note."
+    };
+    assert.deepEqual(problems(spec(all, room)), []);
+    // Picked, it's on the CV, and the CV prints master.yaml's words, so it's
+    // no rewording there.
+    const picked = [
+        "Experience",
+        { Projects: { tool: { tagline: "directed" } } },
+        { Publications: { paper: { note: "ros" } } },
+        "Education",
+        "Skills"
+    ];
+    const cv = resolvePublicCv(record, spec(picked, room));
+    assert.equal(cv.sections[1].entries[0].tagline, "Platform that ran agents as jobs");
+    assert.match(
+        problems(spec(picked, room)).join("\n"),
+        /"tool\.directed" is on the CV and in off\.room/
+    );
+    const { "tool.directed": _, "paper.ros": __, ...rest } = room;
+    assert.deepEqual(problems(spec(picked, rest)), []);
+    // One cv.yaml holds below the standard, no resume prints.
+    const resume = resolveResume(
+        { sections: [{ Publications: { paper: { note: "array" } } }] },
+        record,
+        "test",
+        { pages: [] }
+    );
+    const below = new Map([["paper.array", "Not yet."]]);
+    assert.match(standardProblems(resume, { below }).join("\n"), /prints paper\.array, /);
+});
+
+test("a new spec starts from the wording the CV picks, and its menu names the others", () => {
+    const record = rewordedRecord();
+    const picked = {
+        maxPages: 2,
+        sections: [
+            "Experience",
+            { Projects: { tool: { tagline: "directed", bullets: ["t"] } } },
+            { Publications: { paper: { note: "ros" } } },
+            "Education",
+            "Skills"
+        ]
+    };
+    const publicCv = resolvePublicCv(record, picked);
+    const text = scaffoldResume(record, "test", { publicCv });
+    assert.match(
+        text,
+        /^\s+tool: \{ tagline: directed \}\s+# t, u; directed \(rewords tagline\)$/m
+    );
+    assert.match(
+        text,
+        /^\s+paper: \{ note: ros \}\s+# ros \(rewords note\), array \(rewords note\)$/m
+    );
+    const resume = resolveResume(yaml.load(text), record, "test", { pages: [] });
+    const entries = resume.sections.flatMap((section) => section.entries || []);
+    assert.equal(entries.find((e) => e.id === "tool").tagline, "Platform that ran agents as jobs");
+    // Held below the standard, a wording isn't offered, and the original goes in.
+    const below = new Map([["paper.ros", "Not yet."]]);
+    assert.match(scaffoldResume(record, "test", { publicCv, below }), /^\s+paper: all\s+# ros/m);
+    // With no CV to start from, every entry starts in its own wording.
+    assert.match(scaffoldResume(record, "test"), /^\s+tool: all\s+# t, u; directed/m);
 });
 
 test("rewording mistakes fail with what to write instead", () => {
