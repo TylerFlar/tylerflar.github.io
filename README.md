@@ -128,6 +128,7 @@ Its repositories follow the budget as well (the repos `_sidekick/sources/sources
 - A project whose work has ended but that still has budget keeps its repos public and archived, so a document's link to its code still works.
 - A project out of budget has its repos made private and archived, since no document links to them any more. Making a repo private erases its stars, so say how many it has first.
 - A repo that's private for a reason, such as a partner's data, an employer's work or a site with no public API, stays private either way, and the link file says why in its `about`. A team's repo that isn't mine is left as it is.
+- A repo the site doesn't link to is private and archived, unless it earns budget and belongs in the record, in which case it gets an entry, a page and its code linked. The `tylerflar` repo, my GitHub profile's README, stays public. A fork of a public repo can't be private, so it's kept as it is or deleted.
 - GitHub won't change an archived repo, so unarchive it, change its visibility, and archive it again: `gh repo unarchive`, `gh repo edit --visibility private --accept-visibility-change-consequences`, `gh repo archive`. On a Pro account, GitHub Pages keeps serving a demo from a private repo.
 
 With a project's week at 3 hours, most finished projects have one bullet, and it lasts a quarter of the career after the project ends, about 16 months in late 2026. Then the project's page goes.
