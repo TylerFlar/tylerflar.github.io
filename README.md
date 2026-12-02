@@ -123,6 +123,13 @@ Its page comes off the site too, so the site shows the work a document can still
 - A paper is separate from the project it came out of. It has a budget of its own, from its own date (above), and prints with its own link for as long as that lasts. The project behind it is budgeted like any other, and its page goes when that runs out. FollowMe's page went that way in November 2026, and CHASER stays until June 2031. While a paper's project page is on the site, `website.yaml` can link the two (`publications: { <id>: { project: /projects/<page>/ } }`), and the build fails a link to a page that's gone.
 - Before a page goes, what's worth keeping from it moves into the entry's `notes:` in `master.yaml`. A resume's rewording can use a number only if the record or the entry's page has it, so a figure that was only on the page would be out of reach once the page is gone.
 
+Its repositories follow the budget as well (the repos `_sidekick/sources/sources.toml` links to the entry):
+
+- A project whose work has ended but that still has budget keeps its repos public and archived, so a document's link to its code still works.
+- A project out of budget has its repos made private and archived, since no document links to them any more. Making a repo private erases its stars, so say how many it has first.
+- A repo that's private for a reason, such as a partner's data, an employer's work or a site with no public API, stays private either way, and the link file says why in its `about`. A team's repo that isn't mine is left as it is.
+- GitHub won't change an archived repo, so unarchive it, change its visibility, and archive it again: `gh repo unarchive`, `gh repo edit --visibility private --accept-visibility-change-consequences`, `gh repo archive`. On a Pro account, GitHub Pages keeps serving a demo from a private repo.
+
 With a project's week at 3 hours, most finished projects have one bullet, and it lasts a quarter of the career after the project ends, about 16 months in late 2026. Then the project's page goes.
 
 An entry printed past its budget fails with the ids it prints, so cut the weakest from the pick and swap in a stronger one from `master.yaml` if there is one. Which entries are due next is in the `budget note` lines, three months ahead. To take an entry out of the record too, delete it from `master.yaml` along with the skills only it backed.

@@ -183,6 +183,12 @@ roles:
           Built an MCP server that lets AI agents drive Substance 3D Painter through a
           plugin inside it, with 18 tools and API docs read from the installed version,
           and use it with Claude Code to build texture layer stacks.
+      - id: painter-mcp-desktop
+        rewords: painter-mcp
+        text: >-
+          Built an MCP server that lets AI agents drive Substance 3D Painter, a desktop
+          app, through a plugin inside it, with 18 tools and API docs read from the
+          installed version.
       - id: community
         text: >-
           Built the studio's Discord server from a written plan through the Discord
@@ -1387,6 +1393,12 @@ projects:
         text: >-
           Built a harness that diffs 254 scenarios against the real game, and reviewed
           and merged 26 outside pull requests.
+      - id: validation-found
+        rewords: validation
+        text: >-
+          Built a harness that replays the same moves in the real game and diffs the
+          state across 254 scenarios, which an outside contributor ran to find 10
+          differences every offline test had passed.
       - id: arena
         text: >-
           Built and maintain Jackdaw Arena
@@ -1985,6 +1997,12 @@ projects:
           Built a benchmarking CLI in Python that runs YAML-defined suites, logs every
           attempt to JSONL, flags regressions between two runs past a set threshold,
           and gates CI on the result.
+      - id: cli-noise
+        rewords: cli
+        text: >-
+          Built a benchmarking CLI in Python that flags a regression when a case's median
+          moves past a set threshold, marks cases too noisy to trust, and gates CI on the
+          result.
 
   - id: parallel-computing
     name: Parallel Computing
@@ -2073,6 +2091,13 @@ projects:
         tests pass and a Lighthouse accessibility check scores at least 0.95. The
         Playwright test runs in a separate CI workflow that the deploy doesn't wait
         for.
+      - >-
+        The score is alpha times EIG plus (1 - alpha) times the chance the guess is the
+        answer: with thousands of words left, alpha is near 1 and the solver explores,
+        and as the list shrinks, alpha falls and it goes for the win. Longer words are
+        easier, since each guess tells you about more letters. It runs at
+        https://tylerflar.com/ibexicon/, and the code is in a private repo,
+        TylerFlar/ibexicon.
 
   - id: followme
     name: FollowMe Robot

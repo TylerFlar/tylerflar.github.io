@@ -180,10 +180,12 @@ off:
     jackdaw.engine-reward: Another wording of engine that adds the reward that made stalling free and the Arena's replay verification. The engine bullet's 100-times speedup from the Rust port is the bigger result.
     jackdaw.port-rust: Another wording of port that says what was ported. Jackdaw's budget is 1, and the engine bullet carries the project.
     jackdaw.validation-short: A one-line wording of validation. Jackdaw's budget is 1, and the engine bullet carries the project.
+    jackdaw.validation-found: Another wording of validation that says what an outside contributor found with the harness, in place of the merged pull requests. Jackdaw's budget is 1, and the engine bullet carries the project.
     lycanworks.commissions: Lycanworks's budget is 3, and the audience bullet shows the same thing, the people the studio reached, with the bigger number. It's the first Lycanworks bullet back if its budget grows.
     lycanworks.community: Lycanworks's budget is 3, and the studio, its release pipeline and its audience come first.
     lycanworks.website: Lycanworks's budget is 3, and the studio bullet names its website.
     lycanworks.painter-mcp: Lycanworks's budget is 3, and Tasque and Active Perception already show the agent tooling.
+    lycanworks.painter-mcp-desktop: Another wording of painter-mcp that calls Painter a desktop app and leaves out building layer stacks. Lycanworks's budget is 3, and Tasque and Active Perception already show the agent tooling.
     lycanworks.studio-launch: Another wording of studio that says what an avatar base is and when the first one launched. studio says how the bases ship, as Unity packages with PC and Quest builds.
     tasque.experiment-model-audit: Another wording of experiment that joins in the model audit. experiment gives the platform's size and why it was built.
     tasque.experiment-oversight: Another wording of experiment that adds where its jobs came from and the approval gates. experiment gives the platform's size and why it was built.
@@ -220,7 +222,7 @@ off:
     gpt-from-scratch: It follows a lecture.
     stoatix: A two-day tool.
     graph-isomorphism: A class project, and Parallel Computing, from the same term, goes back first.
-    ibexicon: A one-week side project, out of budget in 2026-12.
+    ibexicon: A one-week side project, out of budget.
     followme: Out of budget. The CHASER paper covers the part that was mine and backs its skills.
     music-genre: A class project, out of budget.
     minecord: An early side project, out of budget.
