@@ -1659,8 +1659,8 @@ projects:
         rewords: rag
         text: >-
           Built a paper assistant whose FastAPI backend embeds uploaded PDFs into Qdrant,
-          retrieves the nearest chunks for each question and streams answers from Claude
-          that cite the page each claim came from.
+          retrieves the nearest chunks for each question and streams answers from Claude,
+          prompted to cite each source by paper and page.
       - id: rag-docker
         rewords: rag
         text: >-
@@ -2266,6 +2266,12 @@ publications:
           Contribution: the Bluetooth angle-of-arrival module, which turns BLE readings
           from a Silicon Labs antenna array into a heading back to the operator when
           Spot's camera loses them, cutting tracking interruptions by 70%.
+      - id: niwc
+        rewords: note
+        text: >-
+          Contribution: the Bluetooth angle-of-arrival module in C and C++ (ROS), from a
+          class project for the Naval Information Warfare Center, cutting tracking
+          interruptions by 70%.
     notes:
       - >-
         On Spot, the combined system cut tracking interruptions by 70% compared with

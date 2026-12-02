@@ -193,6 +193,7 @@ off:
     tasque.directed: Another wording of the tagline that calls it a self-hosted platform running AI agents as jobs and names Claude Code and Codex. The tagline says why it was built, to see what coding agents can and can't build.
     chaser.ros: Another wording of the note that names C, C++ and ROS. The note says what the module did, turning the antenna array's BLE readings into a heading back to the operator.
     chaser.spot: Another wording of the note that names Spot as the robot. The note says the same, and the paper's title already says it's a legged robot.
+    chaser.niwc: Another wording of the note that names the Naval Information Warfare Center, where the work began as a class project. The note says what the module did.
     tasque.memory: Tasque's budget is 1, and the platform bullet carries the project.
     tasque.audit: Tasque's budget is 1, and the platform bullet carries the project. The first Tasque bullet back if its budget grows, since it has a result.
     tasque.oversight: Tasque's budget is 1, and the platform bullet carries the project.
