@@ -8,7 +8,7 @@
  *   maxPages: 2           required; npm run cv fails if the PDF runs longer
  *   coursework: [...]     optional; the courses to print, by code or name
  *   sections: [...]       which sections, entries and bullets, in order
- *   off: {...}            everything else in master.yaml, and why it's off
+ *   off: {...}            the entries and bullets it leaves off, and why
  *
  * No headline or summary, since the CV opens on Education, and no compact
  * heading, since it has the full one. No rewording either: the CV prints
@@ -17,27 +17,30 @@
  * bullet that rewords another, or one of a tagline's or note's `rewordings`.
  * LinkedIn and the homepage print what the CV does.
  *
- * `off` is how something new gets placed. Every entry, subproject, bullet,
- * other wording of a tagline or note ("id.rewording"), skill and course in
- * master.yaml is either on the CV or listed there, so a new one fails npm run
- * cv and the tests until someone decides:
+ * `off` is how something new gets placed. Every entry, subproject and bullet
+ * in master.yaml is either on the CV or listed there, so a new one fails npm
+ * run cv and the tests until someone decides:
  *
  *   room:        up to the standard, left off for space ("id" or "id.bullet": why)
  *   below:       not up to the standard yet, so no resume prints it either
- *   skills:      skills the CV leaves off, by group key
- *   coursework:  courses the CV leaves off, by code
+ *
+ * Three kinds of thing need no listing. Another wording (a bullet with
+ * `rewords:`, or a tagline's or note's `rewordings`) is off unless the CV picks
+ * it, since the CV prints one wording of each. Skills and courses print the
+ * top of their rank (rank.js), which fails the CV when one it leaves off
+ * outranks one it prints, so what's left off is whatever falls below the cut.
  */
 
 const fs = require("fs");
 const path = require("path");
 const yaml = require("js-yaml");
-const { resolveResume, skillMatches, courseMatches } = require("./resume.js");
+const { resolveResume } = require("./resume.js");
 const { ancestors, printedKeys } = require("./standard.js");
 const { fail } = require("./fail.js");
 
 const CV_SPEC = path.join(__dirname, "..", "data", "cv.yaml");
 const CV_KEYS = ["maxPages", "coursework", "sections", "off"];
-const OFF_KEYS = ["room", "below", "skills", "coursework"];
+const OFF_KEYS = ["room", "below"];
 
 function loadCvSpec(file = CV_SPEC) {
     return yaml.load(fs.readFileSync(file, "utf8"));
@@ -91,7 +94,8 @@ function belowStandard(spec = loadCvSpec()) {
 /** Everything in master.yaml the CV could print, by key, with a name for messages. */
 function inventory(master) {
     const items = [];
-    const add = (key, what) => items.push({ key, what });
+    // optional: another wording, which is off unless the CV picks it.
+    const add = (key, what, optional = false) => items.push({ key, what, optional });
     const collections = [
         ["education", master.education],
         ["role", master.roles],
@@ -105,18 +109,20 @@ function inventory(master) {
             add(entry.id, `${kind} "${entry.id}"`);
             for (const rewording of entry.rewordings || []) {
                 const key = `${entry.id}.${rewording.id}`;
-                add(key, `${rewording.rewords} rewording "${key}"`);
+                add(key, `${rewording.rewords} rewording "${key}"`, true);
             }
             for (const bullet of entry.bullets || []) {
-                if (!bullet.alt)
-                    add(`${entry.id}.${bullet.id}`, `bullet "${entry.id}.${bullet.id}"`);
+                if (!bullet.alt) {
+                    const key = `${entry.id}.${bullet.id}`;
+                    add(key, `bullet "${key}"`, Boolean(bullet.rewords));
+                }
             }
             for (const sub of entry.subprojects || []) {
                 add(`${entry.id}.${sub.id}`, `subproject "${entry.id}.${sub.id}"`);
                 for (const bullet of sub.bullets || []) {
                     if (bullet.alt) continue;
                     const key = `${entry.id}.${sub.id}.${bullet.id}`;
-                    add(key, `bullet "${key}"`);
+                    add(key, `bullet "${key}"`, Boolean(bullet.rewords));
                 }
             }
         }
@@ -132,13 +138,14 @@ function triageProblems(master, spec, cv) {
     const problems = [];
     const off = spec.off ?? {};
     if (typeof off !== "object" || Array.isArray(off)) {
-        return [
-            "cv.yaml off: list what the CV leaves out under room, below, skills and coursework"
-        ];
+        return ["cv.yaml off: list the entries and bullets the CV leaves out under room and below"];
     }
     for (const key of Object.keys(off)) {
         if (!OFF_KEYS.includes(key)) {
-            problems.push(`cv.yaml off: "${key}" isn't a list here. Use ${OFF_KEYS.join(", ")}`);
+            problems.push(
+                `cv.yaml off: "${key}" isn't a list here. Use ${OFF_KEYS.join(" and ")}. ` +
+                    "Skills and courses the CV doesn't print need no listing: they fall below the rank's cut"
+            );
         }
     }
 
@@ -187,91 +194,15 @@ function triageProblems(master, spec, cv) {
         }
     }
     const unplaced = items
-        .filter((item) => !printed.has(item.key))
+        .filter((item) => !item.optional && !printed.has(item.key))
         .filter((item) => !ancestors(item.key).some((key) => placed.has(key)))
         .map((item) => item.what);
-
-    // Skills, by group: on the CV, or under off.skills.
-    const printedSkills = new Map();
-    for (const section of cv.sections.filter((candidate) => candidate.kind === "skills")) {
-        for (const group of section.groups) printedSkills.set(group.label, group.items);
-    }
-    // A group's skills as a list, with a message (not a crash) for anything else.
-    const offSkills = {};
-    const givenSkills = off.skills ?? {};
-    if (typeof givenSkills !== "object" || Array.isArray(givenSkills)) {
-        problems.push('cv.yaml off.skills: list the skills by group, as "group: [skill, ...]"');
-    } else {
-        for (const [key, picks] of Object.entries(givenSkills)) {
-            if (Array.isArray(picks)) offSkills[key] = picks;
-            else {
-                problems.push(
-                    `cv.yaml off.skills ${key}: list the skills the CV leaves off, as "${key}: [skill, ...]"`
-                );
-            }
-        }
-    }
-    for (const [key, picks] of Object.entries(offSkills)) {
-        const group = master.skills[key];
-        if (!group) {
-            problems.push(`cv.yaml off.skills: no skill group "${key}" in master.yaml`);
-            continue;
-        }
-        for (const pick of picks) {
-            const item = group.items.find((candidate) => skillMatches(candidate, String(pick)));
-            if (!item) {
-                problems.push(`cv.yaml off.skills ${key}: master.yaml has no skill "${pick}"`);
-            } else if (
-                (printedSkills.get(group.label) || []).some((shown) => skillMatches(item, shown))
-            ) {
-                problems.push(`cv.yaml: skill "${item}" is on the CV and in off.skills`);
-            }
-        }
-    }
-    // A skill shown with some of its parentheses (AWS's services) is on the CV.
-    for (const [key, group] of Object.entries(master.skills)) {
-        const onCv = printedSkills.get(group.label) || [];
-        const offList = (offSkills[key] || []).map(String);
-        for (const item of group.items) {
-            if (onCv.some((shown) => skillMatches(item, shown))) continue;
-            if (offList.some((pick) => skillMatches(item, pick))) continue;
-            unplaced.push(`skill "${item}" (${key})`);
-        }
-    }
-
-    // Courses: on the CV, or under off.coursework.
-    const carrier = master.education.find((entry) => entry.coursework);
-    if (carrier) {
-        const printedEducation = cv.sections
-            .flatMap((section) => section.entries || [])
-            .find((entry) => entry.kind === "education" && entry.id === carrier.id);
-        const onCv = printedEducation?.coursework || [];
-        if (off.coursework !== undefined && !Array.isArray(off.coursework)) {
-            problems.push(
-                'cv.yaml off.coursework: list the courses the CV leaves off by code, as "[CSE 120, ...]"'
-            );
-        }
-        const offCourses = (Array.isArray(off.coursework) ? off.coursework : []).map(String);
-        for (const pick of offCourses) {
-            const course = carrier.coursework.find((candidate) => courseMatches(candidate, pick));
-            if (!course)
-                problems.push(`cv.yaml off.coursework: master.yaml has no course "${pick}"`);
-            else if (onCv.includes(course)) {
-                problems.push(`cv.yaml: course "${course}" is on the CV and in off.coursework`);
-            }
-        }
-        for (const course of carrier.coursework) {
-            if (onCv.includes(course)) continue;
-            if (offCourses.some((pick) => courseMatches(course, pick))) continue;
-            unplaced.push(`course "${course}"`);
-        }
-    }
 
     if (unplaced.length) {
         problems.push(
             `cv.yaml: not placed yet: ${unplaced.join(", ")}. Put each on the CV under sections, ` +
-                "or under off with why: room (up to the standard, no space), below (not up to it yet), " +
-                "skills or coursework. The cv skill (.claude/skills/cv) says how to decide."
+                "or under off with why: room (up to the standard, no space) or below (not up to it yet). " +
+                "The cv skill (.claude/skills/cv) says how to decide."
         );
     }
     return problems;

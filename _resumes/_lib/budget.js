@@ -391,7 +391,7 @@ function budgetProblems(master, doc, { today = currentMonth(), cv = false } = {}
         );
         problems.push(
             `${skillText(lost)} only comes from work that's out of budget (${behind}), so ${where} ` +
-                `can't print it. ${cv ? "Move it to off.skills in cv.yaml." : "Take it off this resume's skills."}`
+                `can't print it. ${cv ? "Take it off the Skills in cv.yaml." : "Take it off this resume's skills."}`
         );
     }
     return { problems, notes: headsUp(master, doc, rows, today, where) };

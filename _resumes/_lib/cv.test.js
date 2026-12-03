@@ -102,15 +102,24 @@ test("something new fails until it's placed, and the off list can't drift", () =
             `expected ${pattern} in:\n${problems(doc, picks).join("\n")}`
         );
 
-    // A new project, a new bullet on an entry the CV picks by list, a new
-    // skill and a new course: each one has to be placed.
+    // A new project and a new bullet on an entry the CV picks by list have to
+    // be placed. A new skill, a new course and another wording don't: the
+    // rank decides the skills and courses, and the CV prints one wording of
+    // each.
     const tasque = master.projects.find((entry) => entry.id === "tasque");
     const grown = {
         ...master,
         projects: [
             ...master.projects.map((entry) =>
                 entry === tasque
-                    ? { ...entry, bullets: [...entry.bullets, { id: "new", text: "Built more." }] }
+                    ? {
+                          ...entry,
+                          bullets: [
+                              ...entry.bullets,
+                              { id: "new", text: "Built more." },
+                              { id: "new-again", rewords: "new", text: "Built more, again." }
+                          ]
+                      }
                     : entry
             ),
             { ...master.projects.at(-1), id: "brand-new" }
@@ -130,8 +139,10 @@ test("something new fails until it's placed, and the off list can't drift", () =
     };
     matches(grown, spec, /not placed yet: .*project "brand-new"/);
     matches(grown, spec, /not placed yet: .*bullet "tasque\.new"/);
-    matches(grown, spec, /not placed yet: .*skill "Zig" \(languages\)/);
-    matches(grown, spec, /not placed yet: .*course "CSE 291 Special Topics"/);
+    const said = problems(grown).join("\n");
+    for (const quiet of ["Zig", "CSE 291", "tasque.new-again"]) {
+        assert.ok(!said.includes(quiet), `"${quiet}" needs no placing, but:\n${said}`);
+    }
 
     // An off key master.yaml doesn't have, and one that's on the CV too.
     const off = (room) => ({ ...spec, off: { ...spec.off, room: { ...spec.off.room, ...room } } });
@@ -139,16 +150,13 @@ test("something new fails until it's placed, and the off list can't drift", () =
     matches(master, off({ jackdaw: "Too long." }), /"jackdaw" is on the CV and in off\.room/);
     matches(master, off({ "tasque.audit": "" }), /off\.room tasque\.audit: say why/);
 
-    // A group's skills, or the courses, written as text where a list goes:
-    // a message that says what to write, not a crash.
+    // The skills and courses aren't listed any more: a message says why.
     const offWith = (extra) => ({ ...spec, off: { ...spec.off, ...extra } });
     matches(
         master,
-        offWith({ skills: { ...spec.off.skills, cloud: "Grafana" } }),
-        /off\.skills cloud: list the skills the CV leaves off/
+        offWith({ skills: { cloud: ["Grafana"] } }),
+        /off: "skills" isn't a list here\. .*fall below the rank's cut/
     );
-    matches(master, offWith({ skills: ["Grafana"] }), /off\.skills: list the skills by group/);
-    matches(master, offWith({ coursework: "CSE 120" }), /off\.coursework: list the courses/);
 });
 
 test("a resume can't print what cv.yaml holds below the standard", () => {

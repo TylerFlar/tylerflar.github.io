@@ -297,7 +297,7 @@ test("an entry out of budget can't print, and stays in master.yaml", () => {
     );
     assert.deepEqual(problems, [
         'project "tiny" is out of budget, so the CV can\'t print it: its 0.1 full-time months (1 month at 3 hours a week) are 0.1% of the 100-month career, which earns 1, and it has lost 1 since it ended in 2024-03, one for each quarter of the career since. Take it off the CV, under off.room in cv.yaml. It stays in master.yaml, and its page comes off the site.',
-        "Java (skills.languages) only comes from work that's out of budget (project \"tiny\"), so the CV can't print it. Move it to off.skills in cv.yaml."
+        "Java (skills.languages) only comes from work that's out of budget (project \"tiny\"), so the CV can't print it. Take it off the Skills in cv.yaml."
     ]);
     // EC2 is only tiny's too, but "AWS (Lambda)" doesn't print it.
     const ec2 = budgetProblems(
@@ -471,7 +471,7 @@ test("a paper is weighed by itself, by my place among its authors", () => {
     ]);
     assert.deepEqual(budgetProblems(record, doc, { today: key(2031, 6), cv: true }).problems, [
         'publication "paper" is out of budget, so the CV can\'t print it: as 3rd of its 8 authors it counts as 4 full-time months, 3.4% of the 118-month career, which earns 2, and it has lost 2 since it came out in 2026-07, one for each quarter of the career since. Take it off the CV, under off.room in cv.yaml. It stays in master.yaml.',
-        'ROS (skills.robotics) only comes from work that\'s out of budget (project "robot" and publication "paper"), so the CV can\'t print it. Move it to off.skills in cv.yaml.'
+        'ROS (skills.robotics) only comes from work that\'s out of budget (project "robot" and publication "paper"), so the CV can\'t print it. Take it off the Skills in cv.yaml.'
     ]);
 });
 
@@ -512,7 +512,7 @@ test("a degree's class-only skills decay like one class from the degree's end", 
     const doc = printing([], [{ label: "Languages", items: ["Python", "Haskell"] }]);
     const { problems } = budgetProblems(master(shape(ym(start + 41))), doc, { today, cv: true });
     assert.deepEqual(problems, [
-        "Haskell (skills.languages) only comes from work that's out of budget (education \"bs\" classwork), so the CV can't print it. Move it to off.skills in cv.yaml."
+        "Haskell (skills.languages) only comes from work that's out of budget (education \"bs\" classwork), so the CV can't print it. Take it off the Skills in cv.yaml."
     ]);
     // A degree still going loses nothing.
     const going = budgetProblems(master(shape(`expected ${ym(today + 6)}`)), doc, { today });

@@ -417,18 +417,14 @@ test("a resume picks master.yaml's other wording of a tagline or note by its id"
     );
 });
 
-test("the CV can pick another wording by id, and has to place every one", () => {
+test("the CV can pick another wording by id, and leaves the others off unlisted", () => {
     const record = rewordedRecord();
     const spec = (sections, room = {}) => ({ maxPages: 2, sections, off: { room } });
     const problems = (picks) => triageProblems(record, picks, resolvePublicCv(record, picks));
     const all = ["Experience", "Projects", "Publications", "Education", "Skills"];
-    // A bare title prints the original, and leaves each other wording to place.
-    const unplaced = problems(spec(all));
-    assert.equal(unplaced.length, 1);
-    assert.match(
-        unplaced[0],
-        /not placed yet: tagline rewording "tool\.directed", note rewording "paper\.ros", note rewording "paper\.array"/
-    );
+    // A bare title prints the original, and the other wordings are off with
+    // nothing to list. off.room may still name one, as below does.
+    assert.deepEqual(problems(spec(all)), []);
     const room = {
         "tool.directed": "Another wording of the tagline.",
         "paper.ros": "Another wording of the note.",
