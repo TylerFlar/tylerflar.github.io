@@ -370,6 +370,12 @@ roles:
               Built a pipeline that fuses DROID-SLAM with a surgical robot's joint log and
               loop closures into a 6-DoF scope pose for every frame, solved by robust
               rotation averaging and Gauss-Newton.
+          - id: fusion-kinematics
+            rewords: fusion
+            text: >-
+              Built a pipeline that fuses DROID-SLAM with a kinematic model of a surgical
+              robot's joints into a 6-DoF scope pose for every video frame, scored on
+              held-out runs by how far it drifts with the camera cut out.
           - id: localization
             text: >-
               Built a pipeline that syncs a surgical robot's joint log to its endoscope
@@ -843,6 +849,12 @@ roles:
               Wrote the payload's Python field software with pytest and ruff in GitHub
               Actions, and a drone-to-ground radio protocol with a simulated radio link,
               so the whole stack runs with no hardware attached.
+          - id: software-interfaces
+            rewords: software
+            text: >-
+              Wrote the payload's Python field software, with the GPS behind I2C, serial
+              and simulated interfaces, and a framed Protobuf radio protocol with acks over
+              serial or a simulated link, tested with pytest in GitHub Actions.
           - id: software-protocol
             rewords: software
             text: >-
