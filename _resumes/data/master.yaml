@@ -625,6 +625,11 @@ roles:
           Built a read-only Node.js MCP server that checks AI-written SQL before it runs on
           Brightree's patient and billing API logs, rejecting any with one of 26 write or
           admin keywords or a table read without the NOLOCK hint.
+      - id: sql-mcp-short
+        rewords: sql-mcp
+        text: >-
+          Built a read-only Node.js MCP server that checks AI-written SQL before it runs on
+          Brightree's API logs.
       - id: sql-locks
         text: >-
           Forced uncommitted reads on every query the MCP server ran, on top of its
@@ -1431,6 +1436,13 @@ projects:
           ([arena.tylerflar.com](https://arena.tylerflar.com)), an agent benchmark on
           AWS Lambda and Aurora DSQL, where any instance can rebuild a game from its
           stored moves, so a retried request gets back the response it lost.
+      - id: arena-commit
+        rewords: arena
+        text: >-
+          Built and maintain Jackdaw Arena
+          ([arena.tylerflar.com](https://arena.tylerflar.com)), a FastAPI service on AWS
+          Lambda and Aurora DSQL, where a step commits only if no other instance got there
+          first and a retried step gets back the response it lost.
       - id: arena-s3
         rewords: arena
         text: >-
