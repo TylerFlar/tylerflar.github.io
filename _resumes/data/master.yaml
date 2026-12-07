@@ -1086,8 +1086,8 @@ roles:
         rewords: rca-automation
         text: >-
           Wrote a C# tool that pulls action items out of ATF outage reports, and the
-          ServiceNow scoped app whose REST endpoints import them and export their
-          progress to an Excel workbook.
+          ServiceNow scoped app whose REST endpoints import them and return their
+          progress for the tool's Excel export.
       - id: rca-openxml
         rewords: rca-automation
         text: >-
@@ -1109,8 +1109,8 @@ roles:
       - id: servicenow-app
         text: >-
           Built a ServiceNow scoped app with tables for outage reports and their action
-          items, and scripted REST endpoints that import the C# tool's items and export
-          their progress to Excel.
+          items, and scripted REST endpoints that import the C# tool's items and return
+          their progress for its Excel export.
       - id: return-offer
         text: >-
           Got a return offer for the summer 2026 internship.
