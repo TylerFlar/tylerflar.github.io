@@ -1147,7 +1147,7 @@ roles:
         the report's owner and each item's owner from ServiceNow's users through its
         Table API, and imports them. The tool stamps the returned ID into the Word
         file's custom properties and warns before a stamped report goes in again. The
-        export pulls each item's state, percent complete and work notes into an Excel
+        export pulls each item's state, comments and work notes into an Excel
         workbook, a new snapshot each time the user clicks Export.
       - >-
         In ServiceNow, the action-item table extends the Task table, so each item
@@ -1296,6 +1296,12 @@ projects:
           Built an MCP server in Python with 42 tools for AI agents on a Playwright and
           Camoufox browser, with a persistent profile and pinned fingerprint per site
           and isolated copies for parallel agents.
+      - id: playbooks-variants
+        rewords: browser
+        text: >-
+          Built an MCP server in Python with 42 browser tools for AI agents on Playwright
+          and Camoufox, and playbooks that replay saved steps, branch on a page's variant
+          and save the page when a step fails.
       - id: credentials
         text: >-
           Filled logins from Bitwarden through one shared bw serve daemon without
@@ -1793,13 +1799,13 @@ projects:
           were never called, then let each job declare the servers it needed.
       - id: oversight
         text: >-
-          Made every job report its result through Tasque's own MCP server before it
+          Made every agent job report its result through Tasque's own MCP server before it
           counted, retried any job that never reported, and let workflows wait for my
           approval before a step that couldn't be undone.
       - id: oversight-audit
         rewords: oversight
         text: >-
-          Ran 5,454 jobs on it, made a job count only once it reported its result, since
+          Ran 5,454 jobs on it, made an agent's job count only once it reported, since
           agents exited cleanly having done nothing, and audited 389 runs' logs to find
           146 that asked for a smaller model ran on the largest.
       - id: model-audit
@@ -1815,8 +1821,9 @@ projects:
         19, so it traced the last four weeks of jobs, not all 5,454.
       - >-
         "Done" didn't mean done: agents would exit cleanly having done nothing, so
-        every job had to report its result back through Tasque's own MCP server before
-        it counted, and a job that never reported was retried.
+        every agent job had to report its result back through Tasque's own MCP server
+        before it counted, and a job that never reported was retried. Jobs that ran a
+        function instead of an agent returned their result directly.
       - >-
         Tasque's database, as it stood when I archived it, holds the 5,454 jobs it ran
         from May 15 to October 19, 2026: 5,366 succeeded, 57 were canceled and 31 were
@@ -2296,6 +2303,12 @@ publications:
           Contribution: the Bluetooth angle-of-arrival module in C and C++ (ROS), from a
           class project for the Naval Information Warfare Center, cutting tracking
           interruptions by 70%.
+      - id: serial
+        rewords: note
+        text: >-
+          Contribution: the Bluetooth angle-of-arrival module, a C program that reads an
+          antenna array over serial and a C++ ROS node, cutting tracking interruptions
+          by 70%.
     notes:
       - >-
         On Spot, the combined system cut tracking interruptions by 70% compared with
@@ -2306,10 +2319,10 @@ publications:
         The module's receiver was a Silicon Labs BG22 dual-polarized antenna array
         kit, a 4×4 array.
       - >-
-        The module was a C host program on Silicon Labs' direction-finding SDK and a
-        C++ ROS node, with MQTT between them, on ROS 1 Noetic and Ubuntu 20.04. I
-        wrote both, with the RSSI outlier rejection in C and the smoothing in the
-        ROS node.
+        The module was a C host program on Silicon Labs' direction-finding SDK, which
+        reads the antenna array over serial, and a C++ ROS node, with MQTT between
+        them, on ROS 1 Noetic and Ubuntu 20.04. I wrote both, with the RSSI outlier
+        rejection in C and the smoothing in the ROS node.
       - >-
         The work behind the paper began as FollowMe, a CSE 237D class project for
         NIWC (Naval Information Warfare Center) to turn a Boston Dynamics Spot into a
