@@ -1,14 +1,14 @@
 ---
 title: "FPGA Signal Processing"
-summary: "An FIR filter, a CORDIC and a DFT turned into hardware with Vitis HLS, and how much faster each got, for CSE 237C, with a binary neural network still to come."
+summary: "An FIR filter, a CORDIC, a DFT and a binary neural network turned into hardware with Vitis HLS, and how much faster each got, for CSE 237C."
 image: /assets/images/projects/fpga-dsp/cover.png
-date: 2026-11-17
+date: 2026-12-07
 cv: project/fpga-dsp
 category: class
 role: "Group projects for CSE 237C, a new group for each"
 ---
 
-These are the projects of CSE 237C (Validation and Testing of Embedded Systems), which I'm taking in fall 2026. Three are done and one is still to come. Each of the three done so far takes a signal-processing kernel written in C++ and turns it into hardware with Vitis HLS, the AMD tool that synthesizes C++ into a circuit for an FPGA. The board is a PYNQ-Z2, and synthesis targets its Zynq-7020 with a 10 ns clock. Every version is checked by a C testbench against golden outputs, and the cycle counts and resource numbers below are Vitis HLS's estimates from synthesis.
+These are the four projects of CSE 237C (Validation and Testing of Embedded Systems), which I took in fall 2026. Each one takes a kernel written in C++ and turns it into hardware with Vitis HLS, the AMD tool that synthesizes C++ into a circuit for an FPGA, at a 10 ns clock. The first three are signal processing on a PYNQ-Z2, whose chip is a Zynq-7020. The last is a small neural network, built for the Zynq UltraScale+ of an AUP-ZU3. Every version is checked by a C testbench against golden outputs. For the first three, the cycle counts and resource numbers below are Vitis HLS's estimates from synthesis.
 
 Each project starts from the course's starter code and asks a series of questions: change one thing, synthesize, and explain what happened to the latency and to the chip's resources (DSP slices, flip-flops, LUTs and block RAM).
 
@@ -46,15 +46,23 @@ The diagram below is the block design of the demo overlay committed to the repo,
 
 ![Block diagram of the DFT demo's hardware: the Zynq UltraScale+ processor reaches the dft_0 accelerator and two AXI DMAs through a control interconnect; axi_dma_0 streams the imaginary parts into dft_0 and back, axi_dma_1 the real parts, and both DMAs reach memory through a second interconnect](/assets/images/projects/fpga-dsp/dft-block-design.svg)
 
-## Next: a binary neural network
+## A binary neural network
 
-The last project of the quarter hasn't started yet, so there's nothing of mine in it to show. It asks for a binary neural network that classifies handwritten digits from MNIST. Its weights and activations are only -1 or 1, stored as single bits, so each multiply and sum becomes an XNOR and a count of the bits that are set. The course gives a Python model, and the project asks for:
+The last project, with the same partner, is a binary neural network that classifies handwritten digits from MNIST. Its weights and activations are only -1 or 1, stored as single bits, so a multiply becomes an XNOR and a sum becomes a count of the bits that are set. Each neuron's output is 2 × popcount(XNOR(x, w)) − N, computed 16 bits at a time. The network takes the image's 784 pixels as bits through layers of 128, 64 and 10 neurons. The code is mine.
 
-- a C++ testbench that checks every layer's output against values exported from the Python model;
-- the network in Vitis HLS, built on XNOR and bit counts;
-- optimizing it for latency and throughput, with the trade-offs written up;
-- a demo on the board from a Jupyter notebook, and a report.
+The network starts as a model in Python. I wrote the part that exports the testbench's data from it: it runs the first 100 test images through the model and writes a header with the packed weights, the images and every layer's output for them. The testbench checks each layer on its own, fed the previous layer's expected output, so a mismatch points at the layer that caused it. Then it runs the whole network on all 100 images. C simulation and C/RTL cosimulation both pass with 0 of 21,200 values different, and 89 of the 100 images classified right, the same as the Python model.
 
-## Where it stands
+Here the cycles come from C/RTL cosimulation, which runs the generated circuit on the 100 images, and the LUTs, flip-flops and block RAM from Vivado's synthesis of it.
 
-The FIR, CORDIC and DFT projects are done. The DFT project's report isn't written yet, and the binary neural network is next.
+| Step | Cycles an image | LUTs | Flip-flops | BRAM |
+|---|---:|---:|---:|---:|
+| Baseline | 6,885 | 2,705 | 3,205 | 11 |
+| Pipelined, a neuron a cycle | 293 | 10,053 | 4,937 | 2 |
+| Dataflow across the layers | 130 | 12,297 | 8,077 | 2 |
+| Streaming input and output | 130 | 13,132 | 9,538 | 2 |
+| Layer 1 unrolled 2 ways | 79 | 16,446 | 12,679 | 2 |
+| Layer 1 unrolled 4 ways, layer 2 2 ways | 51 | 12,124 | 16,042 | 2 |
+
+Pipelining with each neuron's weights reshaped into one wide word computes a whole neuron each cycle. Dataflow runs the three layers at once on consecutive images, so the slowest layer sets the pace. Streaming the images in and the scores out in long bursts didn't change the cycles. Unrolling only layer 1 made layer 2 the slowest, so the final design unrolls both, and it's now held to the 49 cycles it takes to read an image's 49 words. Splitting the weights into two ROM banks also made it smaller than the step before. Reshaping the buffers between the layers too gave wrong results in cosimulation, so it isn't in the final design.
+
+The top function takes the images, a buffer for the scores and a count, so one call classifies a whole batch straight from memory, with no DMA. Implemented on the AUP-ZU3, the final design uses 11,266 LUTs (16% of the chip), 16,043 flip-flops and 1 block RAM, and meets timing at 100 MHz with 4.5 ns to spare.

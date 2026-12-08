@@ -35,8 +35,8 @@ sections:
           - Playwright
           - Markdown
           - Linux
-          - Vitis HLS
           - OpenMP
+          - Vitis HLS
           - MQTT
       - agents: [MCP servers, Claude Code, "RAG (Qdrant, LangChain, FAISS)", LangGraph, Codex]
       - cloud:
@@ -75,8 +75,8 @@ sections:
       cubic: [doors-traceability]
   - Publications
   - Projects:
-      fpga-dsp: [kernels]
       jackdaw: [engine]
+      fpga-dsp: [kernels-bnn]
       tasque: [experiment]
   - Leadership:
       triton-tails: [founding]
@@ -133,9 +133,11 @@ off:
     tasque.oversight: Tasque's budget is 1, and the platform bullet carries the project.
     tasque.model-audit: Tasque's budget is 1, and the platform bullet carries the project. The audit bullet shows the same kind of finding, from more runs.
     active-perception.results: Active Perception's budget is 1, and on a team project the bullet that says which part was mine goes first. The page has the numbers.
-    fpga-dsp.dft: FPGA Signal Processing's budget is 1, and the kernels bullet carries the 32-point DFT's result with the FIR filter's.
-    fpga-dsp.fir: FPGA Signal Processing's budget is 1, and the kernels bullet carries the FIR filter's result.
-    fpga-dsp.cordic: FPGA Signal Processing's budget is 1, and the kernels bullet's FIR and DFT results are the bigger ones.
+    fpga-dsp.kernels: FPGA Signal Processing's budget is 1, and its newer wording names all four projects and carries the 32-point DFT's result with the binary neural network's.
+    fpga-dsp.bnn: FPGA Signal Processing's budget is 1, and the kernels bullet carries the binary neural network's result. The first FPGA bullet back if its budget grows, since it says how the network was checked.
+    fpga-dsp.dft: FPGA Signal Processing's budget is 1, and the kernels bullet carries the 32-point DFT's result.
+    fpga-dsp.fir: FPGA Signal Processing's budget is 1, and the kernels bullet carries the DFT's and the binary neural network's results, the bigger cuts.
+    fpga-dsp.cordic: FPGA Signal Processing's budget is 1, and the kernels bullet's DFT and neural network results are the bigger ones.
     active-perception: Budget 1, like every project, and FPGA Signal Processing is the newer class project, with a measured result where loop, the bullet that says which parts were mine, has none. It's the first project back when there's room.
     active-perception.loop: Active Perception is off for room, and loop is the bullet that comes back with it, since it says which parts were mine.
     parallel-computing: Budget 1, like every project, and FPGA Signal Processing and Active Perception are the newer class projects. It goes back after Active Perception.

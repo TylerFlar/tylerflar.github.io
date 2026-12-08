@@ -1203,81 +1203,6 @@ roles:
           or a pointer to where things live, I took it from there.
 
 projects:
-  - id: fpga-dsp
-    name: FPGA Signal Processing
-    tagline: FIR, CORDIC and DFT kernels in Vitis HLS (CSE 237C group projects)
-    start: "2026-09"
-    end: present
-    skills: [C/C++, Vitis HLS]
-    bullets:
-      - id: kernels
-        text: >-
-          Optimized FIR, CORDIC and DFT kernels for a Zynq FPGA in Vitis HLS, pipelining
-          a 128-tap FIR filter from one sample every 136 clock cycles to one every cycle,
-          and cutting a 32-point DFT from 54,660 cycles to 302.
-      - id: dft
-        text: >-
-          Cut a 32-point DFT on a Zynq FPGA from 54,660 cycles to 302 in Vitis HLS with
-          table lookups, array partitioning and pipelining, within the chip's DSPs, and
-          a 1,024-point one sixfold by interchanging its loops.
-      - id: fir
-        text: >-
-          Rewrote a 128-tap FIR filter in Vitis HLS to go from one sample every 136
-          clock cycles to one every cycle, by splitting its loop, unrolling it,
-          partitioning its arrays and narrowing its types.
-      - id: cordic
-        text: >-
-          Wrote a CORDIC Cartesian-to-polar converter in Vitis HLS in floating point,
-          fixed point and shift-and-add, whose 16-bit shift-and-add version took 49
-          cycles and 1 DSP against 210 cycles and 10 DSPs in floating point.
-    notes:
-      - >-
-        CSE 237C (Validation and Testing of Embedded Systems), fall 2026, has four
-        Vitis HLS projects. The FIR filter, the CORDIC and the DFT are done, each from
-        the course's starter code with a different group, on the Zynq-7020 (xc7z020)
-        of a PYNQ-Z2 board at a 10 ns clock. Every version is checked by a C testbench against golden
-        outputs, and the numbers are Vitis HLS's synthesis estimates.
-      - >-
-        The fourth project, not started yet, is a binary neural network that
-        classifies MNIST digits with weights and activations of only -1 and 1, so
-        XNOR and a bit count replace multiply and add. It asks for a testbench that
-        checks every layer against the Python model, the network in HLS, optimizing
-        it for latency and throughput, a demo on the board and a report.
-      - >-
-        Project 1, the FIR filter, went up in one commit, mine. Its versions: a
-        baseline taking a sample every 136 cycles at a latency of 135, an 11-tap
-        filter, narrower ap_int types, pipelining turned off (257 to 641 cycles), the
-        first tap moved out of the loop, split loops fully unrolled with partitioned
-        arrays (latency 30), and that pipelined at an interval of 1 (latency 27), using 8,703 flip-flops and 4,248
-        LUTs against the baseline's 610 and 305.
-      - >-
-        Project 2, the CORDIC, was with a partner, and the report credits us both.
-        I wrote the floating-point, fixed-point and shift-and-add versions and their
-        synthesis reports, and he committed the lookup-table version's reports, the
-        PYNQ demo and the report. The lookup-table code is the course's starter.
-      - >-
-        In floating point the CORDIC took 110 cycles at 10 rotations and 210 at 20,
-        on 10 DSPs. The radius reached float precision by 12 rotations (RMSE 6.5e-8,
-        and 1.3e-7 from 14 on), and the report settled on 14. With one ap_fixed type for every variable,
-        16 bits gave an angle RMSE of 5.29e-4 in 51 cycles on 3 DSPs.
-      - >-
-        Project 3, the DFT, was with the same partner. I wrote the 32-point versions
-        (Q1 to Q5) and the 1,024-point ones up to the loop interchange (Q6 and Q7),
-        with their reports, and he wrote the best 1,024-point design (Q8, 132,121
-        cycles), the streaming version (Q9) and the PYNQ demo. Its report isn't
-        written yet.
-      - >-
-        The 32-point DFT went from 54,660 cycles with cos and sin to 16,484 with
-        lookup tables. Block-partitioning its arrays by 4 and pipelining the outer
-        loop took it to 302 cycles on 160 of the chip's 220 DSPs. Factors of 8 and
-        up were faster still but needed more DSPs than the chip has. The unrolling
-        experiments (Q5) build on the factor of 16, the smallest that serves all 32
-        reads of a fully unrolled inner loop in one cycle.
-      - >-
-        The 1,024-point DFT took 55.6 to 56.6 million cycles with cos and sin, 6.29 million
-        with a lookup table, and 1.05 million once its loops were interchanged, so
-        consecutive additions no longer wait on each other.
-
   - id: autopilot
     name: autopilot-mcp
     tagline: Browser automation for AI agents, with logins filled from a password vault
@@ -1641,6 +1566,116 @@ projects:
         The site's CI builds the CV on a small TeX Live install that it caches,
         since apt's full install took 1 min 43 s of a 2-minute deploy, and a branch
         run gave the same two pages with the same fill.
+
+  - id: fpga-dsp
+    name: FPGA Signal Processing
+    tagline: FIR, CORDIC, DFT and binary neural network kernels in Vitis HLS (CSE 237C group projects)
+    start: "2026-09"
+    end: "2026-12"
+    skills: [C/C++, Vitis HLS, Vivado, Python]
+    bullets:
+      - id: kernels
+        text: >-
+          Optimized FIR, CORDIC and DFT kernels for a Zynq FPGA in Vitis HLS, pipelining
+          a 128-tap FIR filter from one sample every 136 clock cycles to one every cycle,
+          and cutting a 32-point DFT from 54,660 cycles to 302.
+      - id: kernels-bnn
+        rewords: kernels
+        text: >-
+          Optimized FIR, CORDIC, DFT and binary neural network kernels for Zynq FPGAs in
+          Vitis HLS, cutting a 32-point DFT from 54,660 cycles to 302 and a digit
+          classifier from 6,885 cycles an image to 51.
+      - id: bnn
+        text: >-
+          Built a binary neural network in Vitis HLS that classifies handwritten digits
+          with XNOR and bit counts, checked each layer against the Python model, and cut
+          it from 6,885 cycles an image to 51.
+      - id: dft
+        text: >-
+          Cut a 32-point DFT on a Zynq FPGA from 54,660 cycles to 302 in Vitis HLS with
+          table lookups, array partitioning and pipelining, within the chip's DSPs, and
+          a 1,024-point one sixfold by interchanging its loops.
+      - id: fir
+        text: >-
+          Rewrote a 128-tap FIR filter in Vitis HLS to go from one sample every 136
+          clock cycles to one every cycle, by splitting its loop, unrolling it,
+          partitioning its arrays and narrowing its types.
+      - id: cordic
+        text: >-
+          Wrote a CORDIC Cartesian-to-polar converter in Vitis HLS in floating point,
+          fixed point and shift-and-add, whose 16-bit shift-and-add version took 49
+          cycles and 1 DSP against 210 cycles and 10 DSPs in floating point.
+    notes:
+      - >-
+        CSE 237C (Validation and Testing of Embedded Systems), fall 2026, had four
+        Vitis HLS projects, each from the course's starter code with a different
+        group, all at a 10 ns clock. The FIR filter, the CORDIC and the DFT target the
+        Zynq-7020 (xc7z020) of a PYNQ-Z2 board, and the binary neural network the Zynq
+        UltraScale+ (xczu3eg) of an AUP-ZU3. Every version is checked by a C testbench
+        against golden outputs. The FIR, CORDIC and DFT numbers are Vitis HLS's
+        synthesis estimates.
+      - >-
+        Project 1, the FIR filter, went up in one commit, mine. Its versions: a
+        baseline taking a sample every 136 cycles at a latency of 135, an 11-tap
+        filter, narrower ap_int types, pipelining turned off (257 to 641 cycles), the
+        first tap moved out of the loop, split loops fully unrolled with partitioned
+        arrays (latency 30), and that pipelined at an interval of 1 (latency 27), using 8,703 flip-flops and 4,248
+        LUTs against the baseline's 610 and 305.
+      - >-
+        Project 2, the CORDIC, was with a partner, and the report credits us both.
+        I wrote the floating-point, fixed-point and shift-and-add versions and their
+        synthesis reports, and he committed the lookup-table version's reports, the
+        PYNQ demo and the report. The lookup-table code is the course's starter.
+      - >-
+        In floating point the CORDIC took 110 cycles at 10 rotations and 210 at 20,
+        on 10 DSPs. The radius reached float precision by 12 rotations (RMSE 6.5e-8,
+        and 1.3e-7 from 14 on), and the report settled on 14. With one ap_fixed type for every variable,
+        16 bits gave an angle RMSE of 5.29e-4 in 51 cycles on 3 DSPs.
+      - >-
+        Project 3, the DFT, was with the same partner. I wrote the 32-point versions
+        (Q1 to Q5) and the 1,024-point ones up to the loop interchange (Q6 and Q7),
+        with their reports, and he wrote the best 1,024-point design (Q8, 132,121
+        cycles), the streaming version (Q9) and the PYNQ demo.
+      - >-
+        The 32-point DFT went from 54,660 cycles with cos and sin to 16,484 with
+        lookup tables. Block-partitioning its arrays by 4 and pipelining the outer
+        loop took it to 302 cycles on 160 of the chip's 220 DSPs. Factors of 8 and
+        up were faster still but needed more DSPs than the chip has. The unrolling
+        experiments (Q5) build on the factor of 16, the smallest that serves all 32
+        reads of a fully unrolled inner loop in one cycle.
+      - >-
+        The 1,024-point DFT took 55.6 to 56.6 million cycles with cos and sin, 6.29 million
+        with a lookup table, and 1.05 million once its loops were interchanged, so
+        consecutive additions no longer wait on each other.
+      - >-
+        Project 4, the binary neural network, was with the CORDIC and DFT partner,
+        and the report credits us both. Every commit in its repository is mine: the
+        Python that exports the testbench data, the testbench, the HLS design, the
+        reports and the report. It classifies MNIST digits, 784 pixels as bits through
+        layers of 128, 64 and 10 neurons, and each neuron computes 2 * popcount(XNOR(x,
+        w)) - N over 16-bit words.
+      - >-
+        I wrote hlscode() in the course's Python model, which writes golden.h with the
+        packed weights, the first 100 test images and every layer's output for them.
+        The testbench checks each layer on its own, fed the previous layer's golden
+        output, then the whole network on all 100 images. C simulation and C/RTL
+        cosimulation both pass with 0 of 21,200 values different and 89 of 100 images
+        right, as in Python, whose accuracy on all 10,000 is 89.39%.
+      - >-
+        In C/RTL cosimulation over the 100 images, the network went from 6,885 cycles
+        an image to 293 by pipelining each layer to a neuron a cycle with reshaped
+        weights, 130 by running the three layers as a dataflow pipeline on consecutive
+        images, and 51 by unrolling layer 1 four ways and layer 2 two ways, where
+        reading the image's 49 input words sets the pace. Streaming the input and output
+        through long DDR bursts kept it at 130, and array_reshape on the pipeline
+        buffers failed cosimulation.
+      - >-
+        Vivado synthesis put the baseline at 2,705 LUTs, 3,205 flip-flops, 11 BRAM
+        and 1 DSP, and the final design at 12,124 LUTs, 16,042 flip-flops, 2 BRAM and
+        no DSPs. Implemented on the AUP-ZU3, the final design used 11,266 LUTs (16%),
+        16,043 flip-flops and 1 BRAM, and met timing at 100 MHz with 4.5 ns of slack.
+        Its top function is bnn(images, scores, n), with both buffers on AXI masters
+        and n and control on AXI-Lite, so one call classifies a batch with no DMA.
 
   - id: money-engine
     name: Money Engine
@@ -2481,6 +2516,7 @@ skills:
       - Arm SVE
       - perf
       - Vitis HLS
+      - Vivado
       - Protobuf
       - MQTT
       - PyQt6

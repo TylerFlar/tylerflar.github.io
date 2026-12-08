@@ -25,7 +25,7 @@
 \section{Skills}
   \begin{resumeSkills}
     \resumeSkill{Languages}{Python, JavaScript/TypeScript, C/C++, HTML/CSS, C\#, SQL, Rust, Bash, PowerShell, MATLAB}
-    \resumeSkill{Systems \& Tools}{Git, pytest, Python packaging (uv, maturin), Playwright, Markdown, Linux, Vitis HLS, OpenMP, MQTT}
+    \resumeSkill{Systems \& Tools}{Git, pytest, Python packaging (uv, maturin), Playwright, Markdown, Linux, OpenMP, Vitis HLS, MQTT}
     \resumeSkill{LLM Agents}{MCP servers, Claude Code, RAG (Qdrant, LangChain, FAISS), LangGraph, Codex}
     \resumeSkill{Cloud \& DevOps}{GitHub Actions, AWS (Lambda, S3, IAM), Docker, Terraform, OpenTelemetry}
     \resumeSkill{Web}{React, Node.js, FastAPI, Vite/Vitest, OAuth/OIDC, Eleventy, Tailwind CSS, Astro}
@@ -134,17 +134,17 @@
   \resumeSubHeadingListStart
 
     \resumeSubheading
-      {FPGA Signal Processing}{}
-      {FIR, CORDIC and DFT kernels in Vitis HLS (CSE 237C group projects)}{Sep 2026 -- Present}
-      \resumeItemListStart
-        \resumeItem{Optimized FIR, CORDIC and DFT kernels for a Zynq FPGA in Vitis HLS, pipelining a 128-tap FIR filter from one sample every 136 clock cycles to one every cycle, and cutting a 32-point DFT from 54,660 cycles to 302.}
-      \resumeItemListEnd
-
-    \resumeSubheading
       {Jackdaw}{}
       {Balatro simulator for reinforcement learning research}{Mar 2026 -- Present}
       \resumeItemListStart
         \resumeItem{Reimplemented the Balatro engine in Python (all 150 jokers, bit-exact RNG) as a Gymnasium environment, then ported it to Rust, where it runs about 100 times faster.}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {FPGA Signal Processing}{}
+      {FIR, CORDIC, DFT and binary neural network kernels in Vitis HLS (CSE 237C group projects)}{Sep 2026 -- Dec 2026}
+      \resumeItemListStart
+        \resumeItem{Optimized FIR, CORDIC, DFT and binary neural network kernels for Zynq FPGAs in Vitis HLS, cutting a 32-point DFT from 54,660 cycles to 302 and a digit classifier from 6,885 cycles an image to 51.}
       \resumeItemListEnd
 
     \resumeSubheading
