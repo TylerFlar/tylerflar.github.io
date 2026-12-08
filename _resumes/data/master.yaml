@@ -376,6 +376,12 @@ roles:
               Built a pipeline that fuses DROID-SLAM with a kinematic model of a surgical
               robot's joints into a 6-DoF scope pose for every video frame, scored on
               held-out runs by how far it drifts with the camera cut out.
+          - id: fusion-no-truth
+            rewords: fusion
+            text: >-
+              Built a pipeline that fuses DROID-SLAM with a surgical robot's joint log into a
+              scope pose for every video frame and, with no ground truth, scored it on
+              consistency checks over held-out runs.
           - id: localization
             text: >-
               Built a pipeline that syncs a surgical robot's joint log to its endoscope
@@ -425,6 +431,12 @@ roles:
               Ran 2 baselines and 13 hypothesis tests on why visual odometry fails in the
               kidney, each with a criterion set up front, finding known depth brings
               rotation error to a median 0.73 degrees and falsifying 7 of the 13.
+          - id: odometry-criterion
+            rewords: odometry
+            text: >-
+              Ran 13 hypothesis tests on renders from my kidney generator, each with a
+              criterion set up front, finding texture and lighting predict where visual
+              odometry loses features (ROC-AUC 0.996).
         notes:
           - >-
             I paused the project in June 2026, apart from a week in August 2026 when I
@@ -1007,6 +1019,12 @@ roles:
               Built a labeled aerial dataset from BBC drone footage shot to my capture
               specs, running Label Studio sessions where volunteers boxed every baboon in
               several thousand frames.
+          - id: dataset-specs
+            rewords: dataset
+            text: >-
+              Built a labeled aerial dataset from BBC footage shot to my capture specs
+              (altitude, camera angle, overlap, stabilization), and ran Label Studio
+              sessions where volunteers boxed each baboon in several thousand frames.
           - id: baselines
             text: >-
               Reimplemented two published motion-detection baselines with no usable public
@@ -1106,6 +1124,11 @@ roles:
           Wrote a C# tool that parses ATF outage reports' Word tables into action items,
           normalizes severity and owner names, and posts them as JSON to a ServiceNow
           REST endpoint.
+      - id: rca-oneline
+        rewords: rca-automation
+        text: >-
+          Wrote a C# tool that pulls action items out of ATF outage reports into
+          ServiceNow through its REST API.
       - id: servicenow-app
         text: >-
           Built a ServiceNow scoped app with tables for outage reports and their action
@@ -1409,6 +1432,13 @@ projects:
           Lambda in Terraform, deployed from GitHub Actions only after its pytest,
           Terraform and Playwright jobs pass, moving traffic back if a release fails its
           smoke test.
+      - id: arena-alarms
+        rewords: arena
+        text: >-
+          Built and maintain Jackdaw Arena
+          ([arena.tylerflar.com](https://arena.tylerflar.com)) on AWS Lambda in
+          Terraform, with deploys that move traffic back if a release fails its smoke
+          test and CloudWatch alarms emailed through SNS.
       - id: arena-tests
         text: >-
           Tested the Arena in GitHub Actions with pytest against PostgreSQL 16, an
@@ -1688,6 +1718,11 @@ projects:
         text: >-
           Built an MCP server in Python whose 21 tools let Claude keep my ledgers, work
           out what's due each day, and keep my studio's books apart from mine.
+      - id: server-computed
+        rewords: server
+        text: >-
+          Built a Python MCP server whose 21 tools let Claude keep my ledgers, with every
+          amount it quotes computed in code.
       - id: rules
         text: >-
           Wrote the rules every run reads first: amounts come only from the ledger or a
