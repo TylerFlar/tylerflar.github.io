@@ -139,7 +139,7 @@ roles:
     workType: Remote
     start: "2025-09"
     end: present
-    oneBullet: [studio, studio-launch]
+    oneBullet: [studio, studio-launch, studio-short]
     skills:
       - Python
       - Blender
@@ -163,6 +163,11 @@ roles:
           Founded a one-person studio that sells avatar bases, ready-made 3D characters
           for VRChat, through Gumroad and its own website, and launched its first base in
           September 2026.
+      - id: studio-short
+        rewords: studio
+        text: >-
+          Founded a one-person studio that sells VRChat avatar bases as Unity packages
+          through Gumroad and its own website.
       - id: release
         text: >-
           Wrote its Python release pipeline, which builds clean Blender and Substance
@@ -387,6 +392,12 @@ roles:
               Built a pipeline that syncs a surgical robot's joint log to its endoscope
               video by matching joint and image motion, removing clock drift, and maps
               which region of the kidney the scope is in.
+          - id: localization-places
+            rewords: localization
+            text: >-
+              Built a pipeline that syncs a surgical robot's joint log to its endoscope
+              video by cross-correlating joint and image motion, and groups still segments
+              into places by average-linkage clustering.
           - id: exploration
             text: >-
               Built an exploration pipeline for a robotic endoscope on kidney phantom
@@ -1110,8 +1121,8 @@ roles:
         rewords: rca-automation
         text: >-
           Wrote a C# tool that reads ATF outage reports' Word template with the Open XML
-          SDK, pulls out each action item with its root cause, owner and due date, and
-          files them in ServiceNow.
+          SDK, pulls out each action item with its owner and due date, and files them
+          in ServiceNow.
       - id: rca-rest
         rewords: rca-automation
         text: >-
@@ -1276,6 +1287,12 @@ projects:
   - id: jackdaw
     name: Jackdaw
     tagline: Balatro simulator for reinforcement learning research
+    rewordings:
+      - id: tagline-arena
+        rewords: tagline
+        text: >-
+          Balatro simulator for reinforcement learning, and Jackdaw Arena, its hosted
+          agent benchmark
     start: "2026-03"
     end: present
     skills:
