@@ -202,6 +202,12 @@ roles:
         text: >-
           Built its website, lycanworks.com, in Astro, with a product catalog checked
           against a schema at build time and a GitHub Actions deploy to GitHub Pages.
+      - id: website-catalog
+        rewords: website
+        text: >-
+          Built its website, lycanworks.com, in Astro, whose product catalog marks each
+          product available, coming soon, delisted or retired and is checked against a
+          schema at build time.
     notes:
       - >-
         Lycanworks started in September 2025 as a website for art commissions, and
