@@ -2038,6 +2038,11 @@ projects:
           Built eight TypeScript MCP servers with 271 tools that gave Claude outside
           services, from REST and OAuth APIs to session-cookie scrapers and Playwright for
           sites with no public API.
+      - id: servers-apis
+        rewords: servers
+        text: >-
+          Built eight TypeScript MCP servers with 271 tools on outside services' APIs,
+          among them Canvas, Gmail and Fitbit.
       - id: plumbing
         text: >-
           Ran them as the tools for my agent platform, Tasque, with OAuth sign-in for
