@@ -9,6 +9,7 @@
     "serve": "eleventy --serve --port 8080",
     "test": "npm run test:resumes",
     "test:resumes": "node --test \"_resumes/_lib/*.test.js\"",
+    "check:human": "uv run --project G:/_Tools/binoculars python .claude/skills/humanize/tools/detect.py \"src/content/projects/*.md\"",
     "cv": "node _resumes/_resume.js",
     "apply": "node _resumes/_apply.js",
     "profiles": "node _resumes/_profiles.js",

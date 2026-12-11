@@ -1,0 +1,22 @@
+#!/bin/sh
+# The website's hard check: a commit that changes a project page's prose is scored by the local detector
+# (.claude/skills/humanize/SKILL.md), and a passage that reads as generated stops the commit. Rewrite it in
+# Tyler's voice (_resumes/VOICE.md) and commit again. On a machine without the detector it warns and lets the
+# commit through, since the check needs the GPU and its models.
+pages=$(git diff --cached --name-only --diff-filter=ACM -- 'src/content/projects/*.md')
+[ -z "$pages" ] && exit 0
+home="${BINOCULARS_HOME:-G:/_Tools/binoculars}"
+if [ ! -d "$home/models/falcon-7b-instruct" ] || ! command -v uv >/dev/null 2>&1; then
+    echo "pre-commit: the human-voice check isn't set up here ($home), so these pages weren't scored:" $pages >&2
+    exit 0
+fi
+echo "pre-commit: scoring the changed project pages for generated-sounding prose..." >&2
+# shellcheck disable=SC2086
+uv run --project "$home" python .claude/skills/humanize/tools/detect.py $pages >&2
+status=$?
+if [ $status -eq 1 ]; then
+    echo "pre-commit: a passage reads as generated. Rewrite it in your voice (_resumes/VOICE.md), then commit again." >&2
+    exit 1
+fi
+[ $status -ne 0 ] && echo "pre-commit: the detector didn't run (exit $status); the pages weren't scored." >&2
+exit 0
