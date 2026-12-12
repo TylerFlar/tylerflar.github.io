@@ -1,7 +1,7 @@
 ---
 title: "GPT from Scratch"
 summary: "A small GPT language model in PyTorch, following Andrej Karpathy's lecture, with my own byte-level tokenizer and training tool."
-image: /assets/images/projects/gpt-from-scratch/cover.png
+image: /assets/images/projects/gpt-from-scratch/capture.png
 date: 2026-02-27
 cv: project/gpt-from-scratch
 category: software
@@ -11,6 +11,8 @@ links:
 ---
 
 I wanted to see what's inside a GPT, so I built a small one in PyTorch, following Andrej Karpathy's ["Let's build GPT"](https://github.com/karpathy/ng-video-lecture) lecture. The model stays close to his: the same attention heads, the same blocks and most of the same defaults. The repo used to be called yeen-gpt, and the code still is.
+
+![A small GPT, built up from bytes: text goes through a byte-level BPE tokenizer (512 tokens), token and position embeddings, 6 transformer blocks (attention and MLP) and out as next-token probabilities. 6 heads, 384 dimensions, a 256-token context, about 11M parameters](/assets/images/projects/gpt-from-scratch/diagram.png)
 
 What I added:
 

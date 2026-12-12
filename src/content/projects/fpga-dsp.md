@@ -1,7 +1,7 @@
 ---
 title: "FPGA Signal Processing"
 summary: "An FIR filter, a CORDIC, a DFT and a binary neural network turned into hardware with Vitis HLS, and how much faster each got, for CSE 237C."
-image: /assets/images/projects/fpga-dsp/cover.png
+image: /assets/images/projects/fpga-dsp/capture.png
 date: 2026-12-07
 cv: project/fpga-dsp
 category: class
@@ -36,7 +36,7 @@ The diagram below is the block design of the demo overlay committed to the repo,
 
 The third project, with the same partner, is the discrete Fourier transform, first on 32 points and then on 1,024. I wrote the 32-point versions and the 1,024-point ones up to the loop interchange, and my partner wrote the best 1,024-point design, the streaming version and the board demo.
 
-![Latency of a 32-point DFT: 54,660 cycles with cos() and sin(), 16,484 with lookup tables, and 302 with the tables, the arrays split four ways and the loop pipelined](/assets/images/projects/fpga-dsp/cover.png)
+![Latency of a 32-point DFT: 54,660 cycles with cos() and sin(), 16,484 with lookup tables, and 302 with the tables, the arrays split four ways and the loop pipelined](/assets/images/projects/fpga-dsp/diagram.png)
 
 The 32-point version starts at 54,660 cycles, computing every cosine and sine. Reading them from lookup tables brings it to 16,484. Then the arrays are split into banks so several can be read at once, and the outer loop is pipelined. Split 4 ways, it takes 302 cycles on 160 of the chip's 220 DSPs. Splitting 8 ways and more is faster still, down to 203 cycles, but needs more DSPs than the chip has, so 4 is the fastest of these that fits. The unrolling experiments after it build on the 16-way split instead, the smallest that feeds a fully unrolled inner loop all 32 reads a cycle.
 

@@ -1,7 +1,7 @@
 ---
 title: "NLP from Scratch"
 summary: "A tokenizer and a transformer written by hand, then beam search and retrieval on pretrained models, for CSE 256."
-image: /assets/images/projects/nlp-from-scratch/cover.png
+image: /assets/images/projects/nlp-from-scratch/capture.png
 date: 2026-03-13
 cv: project/nlp
 category: class
@@ -34,6 +34,8 @@ The second assignment was a transformer with no `nn.Transformer`. I wrote multi-
 - a decoder that models text one character at a time and writes continuations
 
 Then I tried two variants. [ALiBi](https://arxiv.org/abs/2108.12409) drops positional embeddings and instead subtracts a penalty from each attention score that grows with the distance between tokens. Local window attention lets each token attend only to the tokens near it.
+
+![Attention, three ways, as query-by-key grids: a causal mask, where each token sees every earlier one; a local window, where it sees only the few before it; and ALiBi, where it sees every earlier one with less weight the farther away it is](/assets/images/projects/nlp-from-scratch/diagram.png)
 
 ```python
 class MultiHeadAttention(nn.Module):

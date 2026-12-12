@@ -1,7 +1,7 @@
 ---
 title: "Graph Isomorphism Heuristic"
 summary: "Lining up the vertices of two graphs so as many edges as possible match, in C++, for CSE 202."
-image: /assets/images/projects/graph-isomorphism/cover.png
+image: /assets/images/projects/graph-isomorphism/capture.png
 date: 2025-12-05
 cv: project/graph-isomorphism
 category: class
@@ -9,6 +9,8 @@ role: "My project for CSE 202 (Algorithm Design and Analysis)"
 ---
 
 CSE 202 is UC San Diego's graduate algorithms course. In Fall 2025 its project was a matching problem: given two undirected graphs $G$ and $G'$ on the same vertex set, output a permutation $f$ of the vertices so that as many edges as possible line up. The score was a cubic function of the fraction of edges that matched:
+
+![Weisfeiler-Lehman colors line up a graph G with a shuffled copy G′: matching vertices in the two drawings end up the same color](/assets/images/projects/graph-isomorphism/diagram.png)
 
 $$x=\frac{\#\{(u,v)\in E: (f(u),f(v))\in E'\}}{m}$$
 

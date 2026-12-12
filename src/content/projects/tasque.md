@@ -1,7 +1,7 @@
 ---
 title: "Tasque"
 summary: "A self-hosted platform that ran AI agents as scheduled jobs, which I built by directing coding agents to find out what they can and can't build."
-image: /assets/images/projects/tasque/cover.png
+image: /assets/images/projects/tasque/capture.png
 date: 2026-03-29
 cv: project/tasque
 category: software
@@ -16,7 +16,7 @@ It was also an experiment. I built it almost entirely by directing coding agents
 
 ## How it worked
 
-![Tasque architecture: how a job came in, ran and reported back](/assets/images/projects/tasque/cover.png)
+![Tasque architecture: how a job came in, ran and reported back](/assets/images/projects/tasque/diagram.png)
 
 Every job was a row in one SQLite database, next to the schedules, workflow runs, notes and the files that jobs produced. A small daemon claimed the next job, gave the agent a short briefing (the task, what earlier jobs had found, the notes that applied), and started it with only the tools that job asked for. Work with several steps ran as a workflow that could fan out over a list and wait for my approval before doing anything that couldn't be undone. Every job and every tool call was traced with OpenTelemetry into a local Grafana dashboard.
 

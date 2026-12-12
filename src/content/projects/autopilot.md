@@ -1,7 +1,7 @@
 ---
 title: "autopilot-mcp"
 summary: "A browser for AI agents: a profile for every site, logins filled from my password vault without handing the agent the password, and playbooks it can replay."
-image: /assets/images/projects/autopilot/cover.png
+image: /assets/images/projects/autopilot/capture.png
 date: 2026-09-20
 cv: project/autopilot
 category: software
@@ -11,6 +11,8 @@ links:
 ---
 
 autopilot-mcp is an MCP server that gives an AI agent a real browser. I started it in April 2026 to replace a pile of one-site servers, each with its own selectors that broke whenever the site changed. I still use it, and it rarely needs changes now that it works well enough.
+
+![Fill, don't reveal: the AI agent calls fill_login on autopilot-mcp (42 tools), which gets the username, password and two-factor code from Bitwarden's bw serve, fills the form in Camoufox (one profile per site) and answers only {"ok": true}, so the agent never sees the password](/assets/images/projects/autopilot/diagram.png)
 
 It has 42 tools over [Camoufox](https://github.com/daijro/camoufox), a Firefox build for automation, for browsing, logins, playbooks and uploads:
 

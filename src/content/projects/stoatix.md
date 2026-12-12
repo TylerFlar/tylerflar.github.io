@@ -1,7 +1,7 @@
 ---
 title: "Stoatix"
 summary: "A benchmarking CLI that runs suites from YAML, records every run, and fails CI when a change makes something slower."
-image: /assets/images/projects/stoatix/cover.png
+image: /assets/images/projects/stoatix/capture.png
 date: 2025-12-18
 cv: project/stoatix
 category: software
@@ -11,6 +11,8 @@ links:
 ---
 
 Stoatix is a command-line tool for benchmarking programs and catching performance regressions in CI. I wrote it in Python in December 2025.
+
+![Box plots from stoatix run examples/stoatix.yaml, 20 timed runs per case: cpu-loop takes about 68 ms at n = 1M and 105 ms at n = 2M; the four list-sort cases, on 10k and 50k items, take 31 to 47 ms](/assets/images/projects/stoatix/diagram.png)
 
 ## Running a suite
 
