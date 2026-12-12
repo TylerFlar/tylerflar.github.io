@@ -393,6 +393,17 @@ roles:
               Built a pipeline that fuses DROID-SLAM with a surgical robot's joint log into a
               scope pose for every video frame and, with no ground truth, scored it on
               consistency checks over held-out runs.
+          - id: fusion-short
+            rewords: fusion
+            text: >-
+              Fused DROID-SLAM with a surgical robot's joint log into a scope pose for every
+              video frame, scored on held-out runs.
+          - id: fusion-navigation
+            rewords: fusion
+            text: >-
+              Researched autonomous navigation for a robotic endoscope and built a pipeline
+              that fuses DROID-SLAM with a kinematic model of the robot's joints into a 6-DoF
+              scope pose for every video frame, scored on held-out runs.
           - id: localization
             text: >-
               Built a pipeline that syncs a surgical robot's joint log to its endoscope
@@ -860,6 +871,12 @@ roles:
               Alliance, picking its new computer, software-defined radio, GPS and
               telemetry radio, so about 4 hours of tracking on foot became a 20-minute
               flight.
+          - id: modernized-matrice
+            rewords: modernized
+            text: >-
+              Revived a dormant drone radio-tracking system, picking a new payload (onboard
+              computer, GPS, SDR, telemetry radio) for a DJI Matrice 350, so in field trials
+              about 4 hours of tracking on foot became a 20-minute flight.
           - id: software
             text: >-
               Wrote the payload's Python field software with pytest and ruff in GitHub
@@ -889,6 +906,12 @@ roles:
               Wrote the payload's Python field software, with the GPS behind I2C, serial
               and simulated interfaces, and a framed Protobuf radio protocol with acks over
               serial or a simulated link, tested with pytest in GitHub Actions.
+          - id: software-telemetry
+            rewords: software
+            text: >-
+              Wrote the payload's field software, which rejects bad GPS fixes and logs each
+              flight, a PyQt6 ground station, and their command and telemetry protocol
+              (framed Protobuf with CRC and acks) over serial or a simulated link.
           - id: software-protocol
             rewords: software
             text: >-
@@ -1759,6 +1782,12 @@ projects:
   - id: papyrus
     name: Papyrus
     tagline: Research assistant that answers questions about papers with citations
+    rewordings:
+      - id: tagline-rag
+        rewords: tagline
+        text: >-
+          Retrieval-augmented generation (RAG) assistant that answers questions about
+          papers with citations
     start: "2026-04"
     end: "2026-10"
     skills:
@@ -1796,6 +1825,12 @@ projects:
           Built a paper assistant whose FastAPI backend embeds uploaded PDFs into Qdrant
           and streams cited answers from Claude, which also returns each paper's
           references as JSON for a Next.js citation graph.
+      - id: rag-day
+        rewords: rag
+        text: >-
+          Built a paper assistant's FastAPI backend in a day, which embeds uploaded PDFs
+          into Qdrant and streams cited answers from Claude, then added a Next.js and React
+          frontend with chat and a citation graph.
     notes:
       - >-
         I built Papyrus's backend in one day, on April 5, 2026, and added the Next.js
