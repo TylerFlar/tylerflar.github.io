@@ -942,6 +942,12 @@ roles:
               Wrote its ground station, a PyQt6 app around a React, TypeScript and Leaflet
               map, which sets the drone's scan parameters, starts and stops missions and
               maps its track, pings and estimates offline.
+          - id: software-wheel
+            rewords: software
+            text: >-
+              Wrote the payload's Python field software with pytest and ruff in GitHub
+              Actions, and a PyQt6/React ground station released as one installable
+              Python wheel with the map inside.
           - id: readme
             text: >-
               Wrote the field software's README on wiring the GPS and radio, setting up
@@ -1169,6 +1175,17 @@ roles:
         text: >-
           Wrote a C# tool that pulls action items out of ATF outage reports into
           ServiceNow through its REST API.
+      - id: rca-owners
+        rewords: rca-automation
+        text: >-
+          Wrote a C# tool that parses ATF outage reports' Word tables into action items,
+          normalizes severity and owner names, matches each owner to a ServiceNow user
+          and posts the items as JSON to a REST endpoint.
+      - id: rca-dotnet
+        rewords: rca-automation
+        text: >-
+          Wrote a C# .NET tool that files ATF outage reports' action items in a
+          ServiceNow app through REST endpoints I built.
       - id: servicenow-app
         text: >-
           Built a ServiceNow scoped app with tables for outage reports and their action
@@ -1395,6 +1412,12 @@ projects:
           Ported the engine from Python to Rust and checked the port against a 1,921-row
           audit of the game's source, the Python engine as an oracle and 200 whole games
           in lockstep with the real game.
+      - id: port-speed
+        rewords: port
+        text: >-
+          Ported the engine from Python to Rust with PyO3 bindings, taking a hand from 124
+          to 1.0 microseconds and the Gym environment to 180,000 steps a second, checked
+          in lockstep against 200 real games.
       - id: interface
         text: >-
           Designed the RL interface: entity observations for cards and jokers, 23
@@ -1485,6 +1508,13 @@ projects:
           ([arena.tylerflar.com](https://arena.tylerflar.com)) on AWS Lambda in
           Terraform, with deploys that move traffic back if a release fails its smoke
           test and CloudWatch alarms emailed through SNS.
+      - id: arena-migrations
+        rewords: arena
+        text: >-
+          Built and maintain Jackdaw Arena
+          ([arena.tylerflar.com](https://arena.tylerflar.com)), a FastAPI service on AWS
+          Lambda and Aurora DSQL in Terraform, with deploys that run idempotent migrations
+          and roll back a release that fails its smoke test.
       - id: arena-tests
         text: >-
           Tested the Arena in GitHub Actions with pytest against PostgreSQL 16, an
@@ -1527,6 +1557,8 @@ projects:
         Jackdaw is an open-source Balatro simulator for reinforcement learning. I wrote
         it in Python in March 2026 and ported the engine to Rust in October 2026,
         keeping the Python interface through PyO3 bindings.
+      - >-
+        I built the Rust port with Claude Code.
       - >-
         The repo's demo trains MaskablePPO for 30 million steps. The demo run took 52
         minutes on 6 CPU threads while sharing the machine, and the trainer runs about
@@ -1616,6 +1648,12 @@ projects:
           Built the checks that run in GitHub Actions, which keep dated lists newest
           first, hold every bullet to the CV's voice rules, fit profile text to each
           site's limits and catch a stale CV.
+      - id: checks-pipeline
+        rewords: checks
+        text: >-
+          Built my site's GitHub Actions pipeline, which runs its tests, fails a stale
+          CV, builds and checks the PDF and deploys only if all pass, releasing that same
+          PDF when the CV changes.
       - id: applications
         text: >-
           Added a per-application resume builder that tailors a one-page resume and
@@ -2031,6 +2069,12 @@ projects:
           Built its core loop and harness, raised country accuracy from 57% to 86% over a
           one-shot baseline on seven locations, and scored best and committed guesses
           apart to show its commit rule cost more points than perception.
+      - id: results-cost
+        rewords: results
+        text: >-
+          Built its core loop and harness, raised country accuracy from 57% to 86% over a
+          one-shot baseline at about 18 model calls to 1, and scored committed guesses
+          apart to show the commit rule cost more points than perception.
     notes:
       - >-
         The test set was seven residential or suburban locations in seven countries on
@@ -2167,6 +2211,18 @@ projects:
           Built a benchmarking CLI in Python that flags a regression when a case's median
           moves past a set threshold, marks cases too noisy to trust, and gates CI on the
           result.
+      - id: cli-profile
+        rewords: cli
+        text: >-
+          Built a Python benchmarking CLI that gates CI on regressions and profiles them
+          into perf flame graphs.
+    notes:
+      - >-
+        Stoatix's profile command picks cases by id, benchmark or the top regressions
+        in a comparison, runs them under perf record and draws flame graphs with
+        Brendan Gregg's FlameGraph scripts, and the report links each case's graph.
+        On Linux it can also run perf stat alongside each case and report cycles per
+        instruction, instructions per cycle and the cache-miss rate.
 
   - id: parallel-computing
     name: Parallel Computing
