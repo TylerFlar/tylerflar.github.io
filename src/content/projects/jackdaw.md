@@ -1,11 +1,12 @@
 ---
 title: "Jackdaw"
-summary: "A copy of the game Balatro for reinforcement learning, checked move by move against the real game, and a hosted leaderboard for the agents trained on it."
+summary: "I ported my Balatro simulator from Python to Rust. On one CPU core, the training environment went from 5,400 to 180,000 steps per second."
 image: /assets/images/projects/jackdaw/cover.png
 coverFit: contain
 date: 2026-03-15
 cv: project/jackdaw
 category: software
+topics: [Machine learning, Systems, Web]
 role: "Author and maintainer of an open-source package with outside contributors"
 links:
     - { label: Code, href: "https://github.com/TylerFlar/jackdaw-balatro" }

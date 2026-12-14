@@ -24,54 +24,16 @@ jobs:
   checks:
     uses: ./.github/workflows/ci.yml
 
-  build:
-    runs-on: ubuntu-latest
-    needs: checks
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: ".node-version"
-          cache: "npm"
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build with Eleventy
-        run: npm run build
-
-      # The PDF the checks built and counted the pages of, so TeX is installed
-      # once a push and what was checked is what ships.
-      - name: Get the CV the checks built
-        uses: actions/download-artifact@v8
-        with:
-          name: cv-pdf
-          path: cv
-
-      - name: Copy CV to site output
-        run: cp cv/_cv.pdf docs/cv.pdf
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v6
-
-      # From v4 on this action leaves dotfiles out unless asked, and
-      # .well-known/discord is how Discord verifies the domain.
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: ./docs
-          include-hidden-files: true
-
   deploy:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    needs: build
+    needs: checks
     steps:
+      - name: Setup Pages
+        uses: actions/configure-pages@v6
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
@@ -83,7 +45,7 @@ jobs:
   # refuse.
   release-cv:
     runs-on: ubuntu-latest
-    needs: build
+    needs: checks
     permissions:
       contents: write
     steps:

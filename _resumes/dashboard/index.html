@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <meta name="referrer" content="no-referrer" />
+        <title>Application tracker · Tyler Flar</title>
+        <style>
+            /* CSS */
+        </style>
+    </head>
+    <body>
+        <header>
+            <div class="shell">
+                <div class="brand">
+                    <svg
+                        aria-hidden="true"
+                        width="34"
+                        height="34"
+                        viewBox="0 0 36 36"
+                        fill="none"
+                        stroke-linecap="round"
+                        stroke-width="5"
+                    >
+                        <path d="M4 8C19 8 17 29 32 29" stroke="#d58b46" />
+                        <path d="M4 18C18 18 18 18 32 18" stroke="#6875cf" />
+                        <path d="M4 28C19 28 17 7 32 7" stroke="#138274" /></svg
+                    >Tyler Flar <span> / </span> Career
+                </div>
+                <div class="asof">
+                    <span id="mode">Local snapshot</span><time id="today"></time>
+                </div>
+            </div>
+        </header>
+        <main class="shell">
+            <div class="heading">
+                <h1>Application tracker</h1>
+                <div class="controls">
+                    <select aria-label="Application period" id="period">
+                        <option value="">All time</option>
+                        <option value="30">Last 30 days</option>
+                        <option value="90">Last 90 days</option>
+                    </select>
+                    <select aria-label="Source" id="source">
+                        <option value="">All sources</option>
+                    </select>
+                    <select aria-label="Role type" id="kind">
+                        <option value="">All role types</option>
+                    </select>
+                </div>
+            </div>
+            <div id="metrics"></div>
+            <section class="panel">
+                <div class="section-title">
+                    <div>
+                        <h2>Application flow</h2>
+                        <p id="caption">
+                            Select a stage or ribbon to see the matching applications below.
+                        </p>
+                    </div>
+                    <div class="tabs">
+                        <button id="chartTab" aria-pressed="true">Flow</button
+                        ><button id="tableTab" aria-pressed="false">Transitions</button>
+                    </div>
+                </div>
+                <div
+                    id="diagram"
+                    tabindex="0"
+                    role="region"
+                    aria-label="Application flow chart"
+                ></div>
+                <div id="transitions" class="scroll" hidden></div>
+                <div class="legend">
+                    <span
+                        >Each ribbon counts applications. Rounds include scheduled interview dates.
+                        No reply means over 35 days without an answer.</span
+                    >
+                </div>
+            </section>
+
+            <section class="panel list" id="records">
+                <div class="section-title">
+                    <div>
+                        <h2>Applications <span id="count"></span></h2>
+                        <button id="focus" hidden></button>
+                    </div>
+                    <div class="controls">
+                        <input
+                            id="search"
+                            type="search"
+                            aria-label="Search applications"
+                            placeholder="Search company or role"
+                        />
+                        <select aria-label="Outcome" id="outcome">
+                            <option value="">All statuses</option>
+                        </select>
+                        <button id="due" aria-pressed="false">Follow-ups due</button>
+                        <button id="reset">Reset</button>
+                    </div>
+                </div>
+                <div class="scroll">
+                    <table aria-label="Applications">
+                        <thead>
+                            <tr>
+                                <th><button data-sort="company">Company / Role</button></th>
+                                <th><button data-sort="applied">Applied</button></th>
+                                <th><button data-sort="source">Source</button></th>
+                                <th><button data-sort="status">Status</button></th>
+                                <th><button data-sort="next">Next interview</button></th>
+                                <th><button data-sort="followUp">Follow-up</button></th>
+                            </tr>
+                        </thead>
+                        <tbody id="rows"></tbody>
+                    </table>
+                </div>
+                <div class="pager">
+                    <span aria-live="polite" id="range"></span>
+                    <div><button id="prev">Previous</button> <button id="next">Next</button></div>
+                </div>
+            </section>
+            <footer>
+                Private · Applications recorded as submitted. Inbound contacts without a submission
+                are excluded. <span id="hint"></span>
+            </footer>
+        </main>
+        <dialog id="detail" aria-labelledby="company">
+            <button class="close" aria-label="Close" id="close">×</button>
+            <h2 id="company"></h2>
+            <p id="role"></p>
+            <a id="posting" rel="noopener noreferrer" target="_blank">Open job posting ↗</a>
+            <div id="timeline"></div>
+            <form id="edit" hidden>
+                <h3>Interview stages</h3>
+                <div id="rounds"></div>
+                <button type="button" id="add">+ Add round</button>
+                <div class="pair">
+                    <label
+                        >Outcome<select id="result">
+                            <option value="">From record</option>
+                        </select></label
+                    >
+                    <label>Follow-up date<input type="date" id="followUp" /></label>
+                </div>
+                <p>Saved locally in the private dashboard journal. No email or calendar changes.</p>
+                <button type="submit" class="primary">Save changes</button>
+                <span role="alert" id="error"></span>
+            </form>
+            <p id="offline">Use <code>npm run dashboard:serve</code> for the local editor.</p>
+        </dialog>
+        <script type="application/json" id="data">
+            DATA_JSON
+        </script>
+        <script>
+            /* APP */
+        </script>
+    </body>
+</html>

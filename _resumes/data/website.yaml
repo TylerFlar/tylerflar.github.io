@@ -1,22 +1,12 @@
-# The homepage shows what the CV shows: the sections and entries cv.yaml picks
-# (src/_data/resume.js -> _resumes/_lib/render-web.js). Each entry gets one line
-# there, its website summary (the bullet marked alt) or else its first CV
-# bullet, and a role links its subprojects on the CV that have pages. This file
-# adds what's the web's own: the order the sections print in, and a few touches
-# by entry id. Its schema is closed, and an id that isn't on the CV fails the
-# build.
-
-# The CV's section titles, in the homepage's order. A web page leads with the
-# work, where the CV opens on Education and Skills. This names every section the
-# CV prints, once, so a section the CV gains fails the build until it has a
-# place here.
+# The homepage follows the public CV except for the curated projects.
+# Each featured item names a published page by its cv reference, in display order.
+featuredProjects: [project/jackdaw, project/fpga-dsp, project/tasque]
 order: [Projects, Experience, Publications, Leadership, Education, Skills]
 
 education:
   ucsd-ms: { school: UC San Diego }
   ucsd-bs: { school: UC San Diego }
 
-# A paper can link the project page it came out of, while that page is on the
-# site, as `publications: { <id>: { project: /projects/<page>/ } }`. A paper and
-# its project are separate: the paper has a bullet budget of its own, and the
-# page goes when the project's runs out, as FollowMe's did.
+# The homepage omits the write-up link when the project becomes unlisted.
+publications:
+  chaser: { project: /projects/followme-robot/ }

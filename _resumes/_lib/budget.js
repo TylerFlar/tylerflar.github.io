@@ -36,7 +36,7 @@
  * that's passed since, so nothing is lost while it runs or for the first
  * quarter after. Its budget is what it earned less what it's lost, and at 0 no
  * document prints it. It stays in master.yaml, which is the record and prints
- * nothing itself, and its page comes off the site (pageNotes says which).
+ * nothing itself, and its unlisted page keeps its original URL.
  *
  * A role with subprojects counts its own printed bullets and every
  * subproject's against its one budget. A website summary (`alt: true`) never
@@ -350,6 +350,26 @@ function lostSkills(master, rows) {
     );
 }
 
+// Filter individual services as well as entire skills. A resume may draw on
+// more than the public CV, but never on a skill whose last backer expired.
+function printableSkills(master, rows = budgetRows(master)) {
+    const lost = lostSkills(master, rows);
+    const result = {};
+    for (const [key, group] of Object.entries(master.skills)) {
+        const items = [];
+        for (const item of group.items) {
+            const omitted = lost
+                .filter((s) => s.group === key && s.item === item)
+                .map((s) => s.name);
+            if (omitted.includes(null)) continue;
+            const names = skillListed(item).filter((name) => !omitted.includes(name));
+            items.push(names.length ? `${skillName(item)} (${names.join(", ")})` : skillName(item));
+        }
+        if (items.length) result[key] = { ...group, items };
+    }
+    return result;
+}
+
 /**
  * The budget a resolved document has to keep, as of `today`: `problems`, which
  * fail it, and `notes` on drops due within HEADS_UP_MONTHS, which don't. `cv`
@@ -365,11 +385,11 @@ function budgetProblems(master, doc, { today = currentMonth(), cv = false } = {}
         const row = byKey.get(key);
         if (!row) continue;
         if (row.budget === 0) {
-            // A paper has no page of its own to come off the site.
+            // A paper has no project page of its own to archive.
             const stays =
                 row.kind === "publication"
                     ? "It stays in master.yaml."
-                    : "It stays in master.yaml, and its page comes off the site.";
+                    : "It stays in master.yaml. Unlisted pages keep their URLs.";
             problems.push(
                 `${row.label} is out of budget, so ${where} can't print it: ${source(row)}. ` +
                     (cv
@@ -441,15 +461,7 @@ function headsUp(master, doc, rows, today, where) {
     return notes;
 }
 
-/**
- * The site keeps to the budget too: a page comes off the site once the entry
- * it names is out of budget, so the site shows the work a document can still
- * print. A note for each page that's due off, and each one due within
- * HEADS_UP_MONTHS. `pages` are the project pages ({ file, cv }, pages.js), and
- * a subproject's page goes by its role's budget. A paper is separate from the
- * project it came out of: it has a budget of its own (paperBudget), and the
- * project's page goes with the project's, like any other.
- */
+/** Archive transitions use the parent role for subprojects. URLs stay live. */
 function pageNotes(master, pages, { today = currentMonth() } = {}) {
     const rowsAt = (month) => budgetRows(master, { today: month });
     const now = rowsAt(today);
@@ -460,18 +472,12 @@ function pageNotes(master, pages, { today = currentMonth() } = {}) {
         const named = (row) => row.kind === kind && row.entry.id === id;
         const row = now.find(named);
         if (!row) continue;
-        if (row.budget === 0) {
-            notes.push(
-                `${row.label} is out of budget, so its page (${page.file}) comes off the site: ` +
-                    "delete it and its pictures."
-            );
-            continue;
-        }
+        if (row.budget === 0 || page.draft) continue;
         const due = later.findIndex((rows) => rows.find(named).budget === 0);
         if (due >= 0) {
             notes.push(
                 `${row.label} runs out of budget in ${monthText(today + due + 1)}, so its page ` +
-                    `(${page.file}) comes off the site then.`
+                    `(${page.file}) becomes unlisted then.`
             );
         }
     }
@@ -481,9 +487,7 @@ function pageNotes(master, pages, { today = currentMonth() } = {}) {
 /**
  * The other half of the same rule: a project a document can still print has a
  * page on the site. A problem for each project in budget that no page names,
- * a draft not counting, since a full build leaves drafts out. It's a problem
- * where a late deletion is a note, because it comes up when a project is
- * recorded, never when a month turns over. A role shows through its
+ * excluding drafts. Archived pages may stay indefinitely. A role shows through its
  * subprojects' pages where it has any, so this holds projects only.
  */
 function pageProblems(master, pages, { today = currentMonth() } = {}) {
@@ -499,12 +503,58 @@ function pageProblems(master, pages, { today = currentMonth() } = {}) {
         );
 }
 
+/** Month-by-month changes from today's record. Group subproject pages with their owner. */
+function budgetForecast(master, doc, pages, { today = currentMonth() } = {}) {
+    const printed = printedEntries(doc);
+    let previous = budgetRows(master, { today });
+    let missing = new Set(lostSkills(master, previous).map(skillText));
+    return Array.from({ length: 6 }, (_, i) => {
+        const month = today + i + 1;
+        const rows = budgetRows(master, { today: month });
+        const changes = [];
+        for (const [index, row] of rows.entries()) {
+            const before = previous[index].budget;
+            if (row.budget === before) continue;
+            const shown = printed.get(rowKey(row.kind, row.entry.id));
+            const warning = shown && (!row.budget || shown.bullets.length > row.budget);
+            changes.push(
+                row.label +
+                    " budget " +
+                    before +
+                    " → " +
+                    row.budget +
+                    (warning ? " (CV needs an edit)" : shown ? " (on CV)" : "")
+            );
+            if (!row.budget) {
+                const ref = row.kind + "/" + row.entry.id;
+                for (const page of pages.filter(
+                    (p) => !p.draft && (p.cv === ref || p.cv.startsWith(ref + "/"))
+                ))
+                    changes.push("Unlist " + page.file + " (same URL)");
+            }
+        }
+        const lost = lostSkills(master, rows);
+        for (const skill of lost)
+            if (!missing.has(skillText(skill))) {
+                changes.push(
+                    "No longer eligible: " +
+                        skillText(skill) +
+                        (printsSkill(doc, master, skill) ? " (on CV)" : "")
+                );
+            }
+        missing = new Set(lost.map(skillText));
+        previous = rows;
+        return { month: monthText(month), changes };
+    });
+}
 module.exports = {
+    budgetForecast,
     budgetProblems,
     budgetRows,
     pageNotes,
     pageProblems,
     lostSkills,
+    printableSkills,
     careerStart,
     HOURS_BY_KIND,
     CAREER_SHARE,

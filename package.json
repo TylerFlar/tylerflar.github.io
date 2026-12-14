@@ -16,7 +16,13 @@
     "private": "git --git-dir=.private.git --work-tree=.",
     "private:save": "node _resumes/_private.js",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "forecast": "node _resumes/_forecast.js",
+    "dashboard": "node _resumes/dashboard/build.js",
+    "dashboard:serve": "node _resumes/dashboard/build.js --serve",
+    "test:site": "playwright test",
+    "test:applications": "node --test tests/application.test.js",
+    "check:career": "npm run forecast && npm test && npm run build && npm run profiles && npm run dashboard"
   },
   "engines": {
     "node": ">=22.12"
@@ -36,6 +42,10 @@
   "devDependencies": {
     "@11ty/eleventy": "^3.1.8",
     "@11ty/eleventy-img": "^7.1.1",
+    "@playwright/test": "^1.66.0",
+    "csv-parse": "^7.0.3",
+    "d3-sankey": "^0.12.3",
+    "esbuild": "^0.28.2",
     "js-yaml": "^5.5.0",
     "prettier": "^3.10.1"
   },

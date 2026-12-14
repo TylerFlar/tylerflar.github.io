@@ -8,10 +8,10 @@ eleventyExcludeFromCollections: true
   <meta charset="UTF-8">
   <title>CV | {{ site.name }}</title>
   <meta name="robots" content="noindex">
-  <meta http-equiv="refresh" content="0; url=/cv.pdf">
+  <meta http-equiv="refresh" content="0; url={{ cvHref }}">
   <link rel="canonical" href="{{ site.url }}/cv.pdf">
 </head>
 <body>
-  <p>Redirecting to the <a href="/cv.pdf">CV</a> (PDF).</p>
+  <p>Redirecting to the <a href="{{ cvHref }}">CV</a> (PDF).</p>
 </body>
 </html>

@@ -14,7 +14,13 @@
  */
 
 // "(2000 characters)", "2,000 characters", "1000 character limit", "80 chars".
-const LIMIT = /(\d[\d,]*)\s*(?:characters?|chars)\b/i;
+const LIMIT =
+    /(\d[\d,]*)[\s-]*(?:characters?|chars)\b|(?:characters?|chars)\s*(?:limit|maximum|max)?\s*:\s*(\d[\d,]*)/i;
+
+function characterLimit(text) {
+    const match = LIMIT.exec(text);
+    return match ? Number((match[1] ?? match[2]).replaceAll(",", "")) : null;
+}
 
 /** The length of a blockquote's lines once pasted. */
 function pastedLength(lines) {
@@ -48,15 +54,37 @@ function answerLengths(markdown) {
     // Under the current heading: before its first blockquote, in it, or past it.
     let state = "before";
     lines.forEach((line, i) => {
+        // Older Greenhouse drafts stored even limited questions as inline
+        // list items. Keep checking them without rewriting a private draft.
+        if (/^[-*] /.test(line)) {
+            const match = LIMIT.exec(line);
+            if (match) {
+                const colon = line.indexOf(":", match.index + match[0].length);
+                if (colon !== -1) {
+                    const question = line.slice(2, colon).trim();
+                    answers.push({
+                        question,
+                        limit: characterLimit(question),
+                        line: i + 1,
+                        quote: [line.slice(colon + 1).trim()]
+                    });
+                    state = "after";
+                    return;
+                }
+            }
+        }
         const heading = /^#{1,6}\s+(.*?)\s*$/.exec(line);
         if (heading) {
-            const limit = LIMIT.exec(heading[1]);
-            answer = limit && {
-                question: heading[1],
-                limit: Number(limit[1].replace(/,/g, "")),
-                line: i + 1,
-                quote: []
-            };
+            const limit = characterLimit(heading[1]);
+            answer =
+                limit === null
+                    ? null
+                    : {
+                          question: heading[1],
+                          limit,
+                          line: i + 1,
+                          quote: []
+                      };
             if (answer) answers.push(answer);
             state = "before";
             return;
@@ -86,4 +114,4 @@ function questionLabel(question, max = 60) {
     return `${cut.slice(0, end > 0 ? end : cut.length).trimEnd()}...`;
 }
 
-module.exports = { answerLengths, questionLabel };
+module.exports = { answerLengths, questionLabel, characterLimit };

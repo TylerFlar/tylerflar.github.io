@@ -90,7 +90,7 @@ function validatePublication(entry, label) {
 
 /**
  * An entry's `notes`: facts worth keeping that aren't bullets, like what its
- * project page said before the page came off the site. No document prints a
+ * project page said in an earlier version. No document prints a
  * note, and none counts toward the skill rank. A resume's rewording can draw
  * on one, and its numbers count as the record's (rewordProblems in resume.js).
  */
@@ -408,6 +408,7 @@ function resolveInterestIds(ids, interests, label) {
 // _resumes/data/profile.yaml: which keys exist, which must, and the limits the
 // sites they're pasted into enforce (LinkedIn's headline, GitHub's bio).
 const PROFILE_FIELDS = {
+    intro: "optional",
     bio: "required",
     linkedinHeadline: "required",
     githubBio: "required"

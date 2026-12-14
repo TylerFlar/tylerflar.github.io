@@ -5,6 +5,7 @@ image: /assets/images/projects/personal-website/cover.png
 date: 2025-12-02
 cv: project/personal-website
 category: software
+topics: [Web]
 role: "Built and maintain it"
 links:
     - { label: Code, href: "https://github.com/TylerFlar/tylerflar.github.io" }
@@ -15,10 +16,10 @@ This site started in February 2024 as a Jekyll template I never filled in. In De
 
 ## One source
 
-Everything about my work lives in one YAML file. From it, a few Node scripts write:
+I keep the facts about my work in one YAML file. A few Node scripts use that record in four places.
 
 - a two-page CV as LaTeX, picked by a short second file, which GitHub Actions compiles into [/cv.pdf](/cv/)
-- the homepage timeline, and the dates on every project card
+- the homepage timeline and dates on project cards
 - the text for my LinkedIn and GitHub profiles, checked against each site's character limits
 - a resume for each job application, picked and reordered from the same file
 
@@ -26,19 +27,21 @@ A project page has to name its entry in the YAML, or the build fails. So a proje
 
 ## What it checks
 
-The loader fails the build, with a message that says what to fix, when:
+The build catches mistakes like these.
 
 - a dated list isn't newest first (still running, then the latest end, then the latest start)
 - a bullet runs past 220 characters, or has a semicolon or a long dash
 - a project page names a CV entry that doesn't exist
 - the committed LaTeX no longer matches the YAML
 
-It also budgets how many of an entry's bullets the CV and each resume print, against my career: an entry earns a bullet for each doubling of its share of the career, and once it ends, it loses one for each quarter of the career that's passed since. The YAML keeps every bullet, so an entry whose budget runs out stays in the record. The checks keep it off the CV and every resume, along with the skills only it backed, and its page comes off this site, so old work makes room for new.
+It also budgets how many of an entry's bullets the CV and each resume print, against my career: an entry earns a bullet for each doubling of its share of the career, and once it ends, it loses one for each quarter of the career that's passed since. The YAML keeps every bullet, so an entry whose budget runs out stays in the record. When that happens, I stop listing the project here. Its original address still works so links in older resumes keep working.
 
 A voice lint holds every bullet, profile line and project page, this one included, to how I write. It catches the words and dashes that make text read as generated. It can't make a sentence sound like me, so I still edit by hand.
 
-All of it runs in GitHub Actions on every push: the tests, a check that the committed CV is current, Prettier, the Eleventy build, `npm audit`, a link check over the built site, and a build of the CV's PDF that checks its page count. A push to `main` deploys the site only if all of that passes, and when the CV has changed since its last GitHub release, the same PDF goes out as a new one.
+GitHub Actions builds the public CV and checks its page count. Playwright tests the site at desktop and phone widths, including the project filters and theme switcher. The files that pass the link and browser checks go straight to GitHub Pages.
 
 ## Applications
 
-`npm run apply new <name>` starts a folder for a job with every entry as its resume spec. I delete what the job doesn't need, pick bullets and reorder sections, and the build holds the resume to one page. A cover letter or answers to the form's questions get added only when the application asks for them, and a Claude Code skill in the repo drafts the letter from my own answers about the job, not from the resume.
+`npm run apply new <name>` gives me a draft with the entries that still have room in their budget. I pick the work that fits the posting and cut it to one page. The build checks each form answer against its character limit and only replaces the PDFs when all the checks pass.
+
+I keep a private dashboard of where I applied. A Sankey diagram follows each application through the interview rounds to its outcome. I can click a ribbon to see the jobs behind it. The dashboard and the application files stay on my computer.

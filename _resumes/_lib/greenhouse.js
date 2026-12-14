@@ -1,5 +1,7 @@
 "use strict";
 
+const { characterLimit } = require("./answers.js");
+
 /**
  * A Greenhouse job's application form, for answers.md. Greenhouse's public job
  * board API lists every question on a job's form, with its options and whether
@@ -69,6 +71,27 @@ function questionLine(question) {
     const fields = (question.fields || []).filter((field) => field.type !== "input_hidden");
     if (!fields.length) return null;
     const hint = fields.map(fieldHint).find(Boolean);
+    const label = plain(question.label);
+    const limits = [
+        characterLimit(label),
+        characterLimit(plain(question.description)),
+        question.max_length,
+        ...fields.map((field) => field.max_length)
+    ]
+        .map(Number)
+        .filter((n) => Number.isInteger(n) && n > 0);
+    if (limits.length) {
+        const limit = Math.min(...limits);
+        const mark = characterLimit(label) === limit ? "" : "(" + limit + " characters) ";
+        return (
+            "\n### " +
+            mark +
+            label +
+            (question.required ? " ✱" : "") +
+            (hint ? " (" + hint + ")" : "") +
+            "\n\n> \n"
+        );
+    }
     return `- ${plain(question.label)}${question.required ? " ✱" : ""}${hint ? ` (${hint})` : ""}:`;
 }
 
@@ -100,7 +123,8 @@ function answersFromJob(job, { link, date }) {
         `API, read ${date}, in the form's order.`,
         "",
         "<!--",
-        "Answer each one after its colon, ready to paste. The facts every form asks",
+        "Answer after the colon, or after > under a heading with a limit.",
+        "The facts every form asks",
         "for are in ../about-me.md under Form answers, and earlier applications'",
         "answers.md files show how the rest were answered. A question that wants a",
         "paragraph or more can get its own heading, with the answer under it. Put an",

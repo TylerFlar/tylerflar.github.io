@@ -3,8 +3,8 @@
 /**
  * Write the LinkedIn and GitHub profile text to _resumes/output/profiles/
  * (gitignored): linkedin.md, github-readme.md and github-bio.txt. The words
- * come straight from master.yaml and profile.yaml, so run this after editing
- * either one and paste what it writes.
+ * come from the public record, profile and featured project pages. Run this
+ * after a change and compare the results to the live profiles.
  *
  * Usage: node _resumes/_profiles.js   (or: npm run profiles)
  * Exits 1, writing nothing, if any field is over its site's limit.

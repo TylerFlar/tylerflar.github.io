@@ -466,11 +466,28 @@ function resolveSection(item, master, context) {
     return { ...section, entries };
 }
 
-/** The numbers written as digits in a text, each with the value it stands for. */
+// Keep units in the comparison. Scale the decimal digits as strings so a
+// rounded floating point result can't make two spellings of 1.005M disagree.
+const SCALES = { k: 3, thousand: 3, m: 6, million: 6, b: 9, billion: 9 };
 function numbersIn(text) {
-    return (text.match(/\d+(?:[.,]\d+)*/g) || []).map((raw) => {
-        const value = Number(raw.replace(/,/g, ""));
-        return { raw, value: Number.isNaN(value) ? raw : String(value) };
+    const amount =
+        /(?:(US\$|[$£€]|\bUSD\b)\s*)?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?:([kmb])\b|\s+(thousand|million|billion)\b)?(?:\s*(%|percent\b|dollars?\b|USD\b))?/gi;
+    return [...text.matchAll(amount)].map(([raw, prefix, digits, letter, word, suffix]) => {
+        const scale = SCALES[(letter || word || "").toLowerCase()] ?? 0;
+        const [whole, fraction = ""] = digits.replaceAll(",", "").split(".");
+        const all = whole + fraction.padEnd(scale, "0");
+        const point = whole.length + scale;
+        const decimal = all.slice(point).replace(/0+$/, "");
+        const number =
+            all.slice(0, point).replace(/^0+(?=\d)/, "") + (decimal ? "." + decimal : "");
+        const unit = /^(%|percent)$/i.test(suffix)
+            ? "%"
+            : /[£€]/.test(prefix)
+              ? prefix
+              : prefix || suffix
+                ? "$"
+                : "";
+        return { raw, value: unit + number };
     });
 }
 
@@ -704,7 +721,7 @@ function scaffoldPicks(entry, below, { budget = Infinity, preferred = [] } = {})
 function scaffoldResume(
     master,
     name,
-    { below = new Map(), budgets = new Map(), publicCv = null } = {}
+    { below = new Map(), budgets = new Map(), publicCv = null, eligibleSkills } = {}
 ) {
     const lines = [
         `# Resume for ${name}. It starts with every entry in master.yaml. Delete what`,
@@ -729,7 +746,7 @@ function scaffoldResume(
         "#",
         "# To reword a bullet for this job, give it new text in the list, as",
         "# \"- bullet-id: new wording\". A project's tagline and a paper's note can be",
-        "# reworded too (see the README). The build prints each rewording as a",
+        "# reworded too (see guides/applications.md). The build prints each rewording as a",
         "# word diff against the CV, and fails one that breaks a rule the CV keeps or",
         "# has a number the record and the project page don't. Skills and coursework can",
         "# be trimmed, but not added to.",
@@ -764,6 +781,14 @@ function scaffoldResume(
     }
     for (const section of master.sections) {
         if (["research-interests", "skills"].includes(section.kind)) {
+            if (section.kind === "skills" && eligibleSkills) {
+                const groups = Object.entries(eligibleSkills);
+                if (groups.length) lines.push("  - " + section.title + ":");
+                for (const [key, group] of groups) {
+                    lines.push("      - " + key + ": " + JSON.stringify(group.items));
+                }
+                continue;
+            }
             let hint = "";
             if (section.kind === "skills") {
                 const keys = Object.keys(master.skills);

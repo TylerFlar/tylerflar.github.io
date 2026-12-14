@@ -5,6 +5,7 @@ image: /assets/images/projects/music-generation/cover.png
 date: 2026-06-05
 cv: project/music-generation
 category: class
+topics: [Machine learning]
 role: "Built the data and model for the MIDI-repair half (four-person CSE 253 project)"
 ---
 

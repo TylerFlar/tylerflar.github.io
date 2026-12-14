@@ -10,19 +10,20 @@
 {% set pageUrl = site.url + page.url %}
 {# `social` is the preview picture .eleventy.js makes for the page: its cover on
    a 1200x630 card, or the portrait, square, on a page without a cover. #}
-{% set socialAlt = (title + " preview") if image else (site.name + " portrait") %}
+{% set socialAlt = (imageAlt or (title + " preview")) if image else (site.name + " portrait") %}
 
 {# Theme bootstrap: resolve and set data-theme before first paint to avoid a flash #}
 <script>
     (function () {
         document.documentElement.classList.add("js");
         try {
-            var stored = localStorage.getItem("theme");
+            var stored;
+            try { stored = localStorage.getItem("theme"); } catch (e) { /* use OS preference */ }
             var theme = stored === "light" || stored === "dark"
                 ? stored
                 : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
             document.documentElement.dataset.theme = theme;
-        } catch (e) { /* storage unavailable; CSS media query fallback applies */ }
+        } catch (e) { /* use CSS fallback */ }
     })();
 </script>
 

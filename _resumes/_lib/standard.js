@@ -127,9 +127,9 @@ function standardProblems(variant, { below = new Map() } = {}) {
             }
         }
     };
+    let total = 0;
     for (const section of variant.sections) {
         if (section.kind === "skills") {
-            let total = 0;
             for (const group of section.groups) {
                 total += group.items.length;
                 if (group.items.length > STANDARD.maxSkillsPerGroup) {
@@ -137,12 +137,6 @@ function standardProblems(variant, { below = new Map() } = {}) {
                         `lists ${group.items.length} ${group.label} skills. Pick at most ${STANDARD.maxSkillsPerGroup}, the ones the job and the page back`
                     );
                 }
-            }
-            const most = STANDARD.maxSkillsPerPage * pages;
-            if (total > most) {
-                problems.push(
-                    `lists ${total} skills over ${plural(pages, "page")}. Keep it to ${most}, ${STANDARD.maxSkillsPerPage} a page`
-                );
             }
         }
         if (DATED_KINDS.has(section.kind)) {
@@ -174,6 +168,12 @@ function standardProblems(variant, { below = new Map() } = {}) {
                 summaryProblems(sub.bullets, `${entry.id}.${sub.id}`);
             }
         }
+    }
+    const most = STANDARD.maxSkillsPerPage * pages;
+    if (total > most) {
+        problems.push(
+            `lists ${total} skills over ${plural(pages, "page")}. Keep it to ${most}, ${STANDARD.maxSkillsPerPage} a page`
+        );
     }
     for (const key of printedKeys(variant)) {
         const held = ancestors(key).find((candidate) => below.has(candidate));

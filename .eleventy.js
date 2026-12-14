@@ -65,13 +65,15 @@ function createMarkdownLibrary() {
  * @param {Object} eleventyConfig - Eleventy config object
  */
 function registerCollectionFilters(eleventyConfig) {
-    // Project pages whose CV entry is on the CV (the Projects section's `refs`,
-    // from cv.yaml), so the homepage's cards are the CV's projects.
-    eleventyConfig.addFilter("onCv", (collection = [], refs = []) => {
-        if (!Array.isArray(collection)) return [];
-        return collection.filter((item) => refs.includes(item.data.cv));
-    });
-
+    eleventyConfig.addFilter("featured", (collection = [], refs = []) =>
+        refs
+            .map((ref) => collection.find((item) => !item.data.draft && item.data.cv === ref))
+            .filter(Boolean)
+    );
+    // Keep the write-ups at their original URLs, outside navigation and the sitemap.
+    eleventyConfig.addFilter("listedPages", (collection, projects) =>
+        collection.filter((item) => !projects.byRef[item.data.cv]?.archived)
+    );
     // Project pages in one group (research, software or class). Every page must
     // name a known category, so a page can't silently drop out of every group.
     eleventyConfig.addFilter("inCategory", (collection = [], category) => {
@@ -96,6 +98,7 @@ function registerCvDateFilters(eleventyConfig) {
     const master = () => (loaded ??= loadMaster());
     eleventyConfig.on("eleventy.before", () => {
         loaded = null;
+        socialImages.clear();
     });
 
     const cvRange = (ref, label) => {
@@ -160,8 +163,9 @@ function socialImage(src, { square }) {
             manualCacheKey: `social-${key}`,
             transform: (sharp) => sharp.flatten({ background: PAGE_BACKGROUND }).resize(size)
         }).then((stats) => {
-            const { url, width, height } = stats.jpeg[0];
-            return { url, width, height };
+            // Cached image stats may retain the original aspect ratio. The transform
+            // always writes this exact canvas, including on a warm build.
+            return { url: stats.jpeg[0].url, width: size.width, height: size.height };
         });
         socialImages.set(key, made);
     }
@@ -198,6 +202,11 @@ function registerComputedData(eleventyConfig) {
 }
 
 module.exports = function (eleventyConfig) {
+    require("./_resumes/_lib/preview").registerPreview(
+        eleventyConfig,
+        OUT,
+        require("./src/_data/site.json")
+    );
     // Register filters
     registerCollectionFilters(eleventyConfig);
     registerCvDateFilters(eleventyConfig);

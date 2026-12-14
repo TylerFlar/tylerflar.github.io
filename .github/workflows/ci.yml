@@ -28,6 +28,7 @@ concurrency:
 
 jobs:
   checks:
+    needs: cv
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -57,11 +58,30 @@ jobs:
       - name: Audit dependencies
         run: npm audit --audit-level=high
 
-      # Internal links only: linkinator serves docs/ on localhost, so skip
-      # every absolute URL except localhost (externals would flake).
-      # cv.pdf is skipped because this job has no TeX; the cv job builds it.
-      - name: Check internal links
-        run: npx --yes linkinator@7.6.1 ./docs --recurse --skip "^https?://(?!localhost)" --skip "cv\.pdf"
+      - name: Get the checked CV
+        uses: actions/download-artifact@v8
+        with:
+          name: cv-pdf
+          path: cv
+
+      - name: Assemble the public site
+        run: cp cv/_cv.pdf docs/cv.pdf
+
+      - name: Check internal links, including the CV
+        run: npx --yes linkinator@7.6.1 ./docs --recurse --skip "^https?://(?!localhost)"
+
+      - name: Check rendered pages on desktop and mobile
+        run: |
+          npx playwright install --with-deps chromium --only-shell
+          npm run test:site
+
+      # Preserve .well-known/discord and deploy these exact bytes.
+      - name: Package the tested pages
+        if: github.ref == 'refs/heads/main' && github.event_name != 'schedule'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ./docs
+          include-hidden-files: true
 
   # The PDF that deploys, built the way the deploy builds it. npm run cv checks
   # the pages under the TeX on my machine, and TeX Live sets XCharter a hair
@@ -92,6 +112,9 @@ jobs:
           packages: >
             scheme-basic xcharter fontaxes xkeyval xstring preprint titlesec
             enumitem
+
+      - name: Test the application CLI in a disposable folder
+        run: npm run test:applications
 
       - name: Build the CV and check its page count
         run: node _resumes/_check-pdf.js

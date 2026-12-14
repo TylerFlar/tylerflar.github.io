@@ -5,6 +5,7 @@ image: /assets/images/projects/money-engine/capture.png
 date: 2026-09-01
 cv: project/money-engine
 category: software
+topics: [AI agents]
 role: "Personal project"
 ---
 

@@ -6,7 +6,7 @@ eleventyExcludeFromCollections: true
 {# No <lastmod>: a page's `date` is when its project started, not when the page
    last changed, and a wrong date is worse than none. #}
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-{%- for item in collections.all %}
+{%- for item in collections.all | listedPages(resume.projects) %}
     <url>
         <loc>{{ site.url }}{{ item.url }}</loc>
     </url>

@@ -5,6 +5,7 @@ image: /assets/images/projects/nlp-from-scratch/capture.png
 date: 2026-03-13
 cv: project/nlp
 category: class
+topics: [Machine learning]
 role: "My programming assignments for CSE 256 (Statistical Natural Language Processing)"
 ---
 

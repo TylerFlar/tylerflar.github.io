@@ -1,10 +1,11 @@
 ---
 title: "Tasque"
-summary: "A self-hosted platform that ran AI agents as scheduled jobs, which I built by directing coding agents to find out what they can and can't build."
+summary: "My self-hosted platform ran 5,454 AI agent jobs. I built it by directing coding agents and tracked every tool call to see where the agents went wrong."
 image: /assets/images/projects/tasque/capture.png
 date: 2026-03-29
 cv: project/tasque
 category: software
+topics: [AI agents, Systems]
 role: "Built it by directing coding agents, as an experiment"
 links:
     - { label: Code (archived), href: "https://github.com/TylerFlar/tasque2.0" }

@@ -9,7 +9,7 @@ permalink: /
         {% if site.headshot %}
         {# The photo is 220px wide at most (main.css), so the browser only needs
            that size and its 2x and 3x. #}
-        <img class="hero-photo" src="{{ site.headshot }}" alt="{{ site.name }} portrait" loading="eager" fetchpriority="high" sizes="220px" eleventy:widths="220,440,660">
+        <img class="hero-photo" src="{{ site.headshot }}" alt="{{ site.name }} portrait" loading="eager" fetchpriority="high" sizes="(max-width: 719px) 140px, 220px" eleventy:widths="220,440,660">
         {% else %}
         <div class="hero-photo hero-photo-placeholder">{{ site.name | slice(0, 2) }}</div>
         {% endif %}
@@ -48,15 +48,13 @@ permalink: /
     </div>
 </section>
 
-{# The CV's sections, with its entries (cv.yaml), so the homepage and the CV
-   always match, in the order website.yaml gives: a web page leads with the
-   work. The CV's titles are title case; the site's headings are sentence
-   case. #}
+{# The featured work and section order come from website.yaml. #}
 {% for section in resume.sections %}
+{% if section.kind != "project" or section.refs.length %}
 <section class="home-section">
-    <h2>{{ section.title | capitalize }}</h2>
+    <h2>{{ "Featured projects" if section.kind == "project" else section.title | capitalize }}</h2>
     {% if section.kind == "project" %}
-    {% set items = collections.projects | newestFirst | onCv(section.refs) %}
+    {% set items = collections.projects | featured(section.refs) %}
     {% set type = "project" %}
     {# Four cards sit two by two, so the last one isn't left alone on a row. #}
     {% set gridClass = "card-grid--pairs" if items | length == 4 else "" %}
@@ -83,4 +81,5 @@ permalink: /
     {% include "partials/timeline.njk" %}
     {% endif %}
 </section>
+{% endif %}
 {% endfor %}

@@ -5,6 +5,7 @@ image: /assets/images/projects/graph-isomorphism/capture.png
 date: 2025-12-05
 cv: project/graph-isomorphism
 category: class
+topics: [Algorithms]
 role: "My project for CSE 202 (Algorithm Design and Analysis)"
 ---
 

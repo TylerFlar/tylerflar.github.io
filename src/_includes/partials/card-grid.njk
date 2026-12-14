@@ -5,7 +5,8 @@
 {% set pairs = gridClass == "card-grid--pairs" %}
 <div class="card-grid{% if gridClass %} {{ gridClass }}{% endif %}">
     {% for item in items %}
-    <a class="card card--{{ type }}" href="{{ item.url }}">
+    {% set info = resume.projects.byRef[item.data.cv] %}
+    <a class="card card--{{ type }}" href="{{ item.url }}"{% if explorer %} data-topics="{{ info.topics | join('|') | escape }}"{% endif %}>
         {% if item.data.image %}
         {# Decoration here: the card's own heading names the project. #}
         <img{% if item.data.coverFit == "contain" %} class="card-img--contain"{% endif %} src="{{ item.data.image }}" alt="" sizes="{{ '(max-width: 480px) 92vw, (max-width: 900px) 45vw, 460px' if pairs else '(max-width: 480px) 92vw, (max-width: 900px) 45vw, 300px' }}">
@@ -14,6 +15,7 @@
             <p class="project-date">{{ item | cvDateRange }}</p>
             <h3>{{ item.data.title }}</h3>
             <p>{{ item.data.summary }}</p>
+            {% if info.topics.length %}<ul class="card-topics">{% for topic in info.topics %}<li>{{ topic | escape }}</li>{% endfor %}</ul>{% endif %}
         </div>
     </a>
     {% endfor %}

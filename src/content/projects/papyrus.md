@@ -5,6 +5,7 @@ image: /assets/images/projects/papyrus/cover.png
 date: 2026-04-05
 cv: project/papyrus
 category: software
+topics: [AI agents, Web]
 role: "Personal project"
 links:
     - { label: Code, href: "https://github.com/TylerFlar/papyrus" }

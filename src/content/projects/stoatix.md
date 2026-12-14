@@ -5,6 +5,7 @@ image: /assets/images/projects/stoatix/capture.png
 date: 2025-12-18
 cv: project/stoatix
 category: software
+topics: [Systems]
 role: "Personal project"
 links:
     - { label: Code, href: "https://github.com/TylerFlar/stoatix" }

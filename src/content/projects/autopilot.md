@@ -5,6 +5,7 @@ image: /assets/images/projects/autopilot/capture.png
 date: 2026-09-20
 cv: project/autopilot
 category: software
+topics: [AI agents, Systems]
 role: "Personal project"
 links:
     - { label: Code, href: "https://github.com/TylerFlar/autopilot-mcp" }

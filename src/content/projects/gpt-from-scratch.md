@@ -5,6 +5,7 @@ image: /assets/images/projects/gpt-from-scratch/capture.png
 date: 2026-02-27
 cv: project/gpt-from-scratch
 category: software
+topics: [Machine learning]
 role: "Personal project, following Andrej Karpathy's GPT lecture"
 links:
     - { label: Code, href: "https://github.com/TylerFlar/gpt-from-scratch" }

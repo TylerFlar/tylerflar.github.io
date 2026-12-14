@@ -16,12 +16,13 @@
  *   npm run apply <name>              build tyler-flar-resume.pdf, and
  *                                     tyler-flar-cover-letter.pdf once the letter
  *                                     has paragraphs
- *   npm run apply                     list your applications
+ *   npm run apply status <name>       verify the latest build before handoff
+ *   npm run apply                     list applications and their build states
  *
  * resume.yaml uses the resume spec format (_lib/resume.js). Each bullet,
  * tagline or note it rewords prints as a word diff against the CV's wording
  * every build, for you to check, and so does how full the page came out
- * (_lib/fill.js) and which of the CV's skills the posting names that the
+ * (_lib/fill.js) and which eligible skills the posting names that the
  * resume leaves off (_lib/posting.js). The cover letter format is in
  * _lib/letter.js. A cover letter isn't the resume again: it's written from
  * notes.md (your answers for this job) and about-me.md (the ones that carry
@@ -47,7 +48,7 @@ const { loadMaster } = require("./_lib/load.js");
 const { resolveResume, scaffoldResume } = require("./_lib/resume.js");
 const { loadCvSpec, belowStandard, resolvePublicCv } = require("./_lib/cv.js");
 const { standardProblems, fillProblem } = require("./_lib/standard.js");
-const { budgetProblems, budgetRows } = require("./_lib/budget.js");
+const { budgetProblems, budgetRows, printableSkills } = require("./_lib/budget.js");
 const { renderResumeTex } = require("./_lib/render-tex.js");
 const { parseLetter, renderLetterTex, letterTells } = require("./_lib/letter.js");
 const { loadContact } = require("./_lib/contact.js");
@@ -62,9 +63,8 @@ const { wordDiff } = require("./_lib/word-diff.js");
 
 const APPS_DIR = path.join(__dirname, "applications");
 const NAME = /^[a-z0-9][a-z0-9-]*$/;
-const COMMANDS = ["new", "letter", "questions"];
-const RESUME_PDF = "tyler-flar-resume";
-const LETTER_PDF = "tyler-flar-cover-letter";
+const COMMANDS = ["new", "letter", "questions", "status"];
+const { status, buildApplication, RESUME_PDF, LETTER_PDF } = require("./_lib/application-build.js");
 
 const rel = (file) => path.relative(process.cwd(), file);
 // Today as YYYY-MM-DD, in local time.
@@ -87,7 +87,10 @@ function applications() {
     return fs.existsSync(APPS_DIR)
         ? fs
               .readdirSync(APPS_DIR)
-              .filter((entry) => fs.statSync(path.join(APPS_DIR, entry)).isDirectory())
+              .filter(
+                  (entry) =>
+                      NAME.test(entry) && fs.statSync(path.join(APPS_DIR, entry)).isDirectory()
+              )
               .sort()
         : [];
 }
@@ -184,14 +187,16 @@ function resumeSpecFor(name, from) {
     if (!from) {
         const master = loadMaster();
         const spec = loadCvSpec();
+        const rows = budgetRows(master);
         const budgets = new Map(
-            budgetRows(master)
+            rows
                 .filter((row) => row.kind !== "classwork")
                 .map((row) => [`${row.kind}:${row.entry.id}`, row.budget])
         );
         return scaffoldResume(master, name, {
             below: belowStandard(spec),
             budgets,
+            eligibleSkills: printableSkills(master, rows),
             publicCv: resolvePublicCv(master, spec)
         });
     }
@@ -310,10 +315,10 @@ const pageLabel = (pages) => `${pages ?? "?"} page${pages === 1 ? "" : "s"}`;
  * a second run on one tall page. Returns the page count and that overrun.
  */
 function compileFitted({ tex, dir, base, maxPages, size }) {
-    const { pdf, pages, fill } = compileTex({ tex, outDir: dir, base, keepTex: false });
+    const { pages, fill } = compileTex({ tex, outDir: dir, base, keepTex: false });
     const line = fill?.[size];
     const over = maxPages && pages > maxPages;
-    console.log(`wrote ${rel(pdf)} (${over ? pageLabel(pages) : fillNote(pages, fill, line)})`);
+    console.log(`checked ${base} (${over ? pageLabel(pages) : fillNote(pages, fill, line)})`);
     if (!over || !fill?.goal) return { pages, fill, overrun: null };
     const points = measureOverrun({ tex, outDir: dir, base, maxPages, goal: fill.goal });
     return { pages, fill, overrun: points > 0 ? overNote(points, line) : null };
@@ -330,14 +335,14 @@ function printCoverage(dir, resume, master) {
     const named = postingCoverage(
         fs.readFileSync(postingFile, "utf8"),
         resume,
-        master.skills,
+        printableSkills(master),
         ranked
     );
     if (!named.length) return;
     const terms = (entries) => entries.map((entry) => entry.term).join(", ");
     const on = named.filter((entry) => entry.onResume);
     const off = named.filter((entry) => !entry.onResume);
-    const count = `posting names ${named.length} of the CV's skills`;
+    const count = `posting names ${named.length} eligible skill${named.length === 1 ? "" : "s"}`;
     if (!off.length) {
         console.log(`  ${count}, all on this resume: ${terms(on)}`);
         return;
@@ -351,6 +356,11 @@ function build(name) {
     const dir = appDir(name);
     if (!fs.existsSync(dir))
         die(`No application "${name}". Start one with: npm run apply new ${name}`);
+    const files = buildApplication(dir, (stage) => validateApplication(name, dir, stage));
+    for (const file of files) console.log("Ready: " + rel(path.join(dir, file)));
+}
+
+function validateApplication(name, dir, stage) {
     const problems = [];
     // The heading's phone number, which no tracked file holds (_lib/contact.js).
     const contact = loadContact();
@@ -368,7 +378,7 @@ function build(name) {
         const maxPages = resume.maxPages ?? 1;
         const { pages, fill, overrun } = compileFitted({
             tex: renderResumeTex(resume, { contact }),
-            dir,
+            dir: stage,
             base: RESUME_PDF,
             maxPages,
             size: "small"
@@ -400,7 +410,7 @@ function build(name) {
         const unfilled = fillProblem({ pages, fill, maxPages, what: "The resume" });
         if (unfilled) problems.push(unfilled);
     } else {
-        console.log("No resume.yaml, so no resume.");
+        throw new Error("No resume.yaml to build.");
     }
 
     // A letter only when the application has one, and only once it has paragraphs.
@@ -416,7 +426,7 @@ function build(name) {
                     regenerate: `npm run apply ${name}`,
                     contact
                 }),
-                dir,
+                dir: stage,
                 base: LETTER_PDF,
                 maxPages: 1,
                 size: "normal"
@@ -463,7 +473,7 @@ function build(name) {
         }
     }
 
-    if (problems.length) die(problems.join("\n"));
+    if (problems.length) throw new Error(problems.join("\n"));
 }
 
 function list() {
@@ -473,17 +483,23 @@ function list() {
         return;
     }
     for (const name of names) {
-        const has = (base) => fs.existsSync(path.join(APPS_DIR, name, `${base}.pdf`));
-        const built = [has(RESUME_PDF) && "resume", has(LETTER_PDF) && "cover letter"].filter(
-            Boolean
-        );
-        console.log(`${name}${built.length ? `  (built: ${built.join(", ")})` : ""}`);
+        const { state, files } = status(appDir(name));
+        console.log(name + "  (" + state + (files ? ": " + files.join(", ") : "") + ")");
     }
 }
 
 async function main() {
     const [command, name, extra] = process.argv.slice(2);
     if (!command) return list();
+    if (command === "status") {
+        if (!name) die("Usage: npm run apply status <name>");
+        const dir = appDir(name);
+        if (!fs.existsSync(dir)) die("Unknown application: " + name);
+        const result = status(dir);
+        console.log(result.state);
+        if (result.state !== "Ready") process.exitCode = 1;
+        return;
+    }
     if (command === "new") return newApplication(name, extra);
     if (["letter", "questions"].includes(command)) {
         if (!name) die(`Usage: npm run apply ${command} <name>`);

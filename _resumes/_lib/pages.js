@@ -53,12 +53,22 @@ function loadProjectPages(dir = PROJECTS_DIR) {
             if (front.imageAlt !== undefined && typeof front.imageAlt !== "string") {
                 throw new Error(`${file}: imageAlt must be text that describes the cover`);
             }
+            if (
+                front.topics !== undefined &&
+                (!Array.isArray(front.topics) ||
+                    front.topics.some((t) => typeof t !== "string" || !t.trim() || t.includes("|")))
+            ) {
+                throw new Error(file + ": topics must be a list of names");
+            }
             const header = ["title", "summary", "role"]
                 .map((key) => front[key])
                 .filter((value) => typeof value === "string");
             return {
                 file,
                 cv: front.cv,
+                title: front.title,
+                summary: front.summary,
+                topics: front.topics ?? [],
                 // A draft is left out of a full build, so it isn't on the site yet.
                 draft: front.draft === true,
                 raw,

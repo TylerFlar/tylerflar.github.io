@@ -29,7 +29,7 @@
     }
 
     function init() {
-        applyTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+        applyTheme(storedTheme() ?? (prefersDark.matches ? "dark" : "light"));
 
         var button = document.getElementById("theme-toggle");
         if (button) {

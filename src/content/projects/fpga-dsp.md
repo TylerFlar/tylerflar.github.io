@@ -1,10 +1,11 @@
 ---
 title: "FPGA Signal Processing"
-summary: "An FIR filter, a CORDIC, a DFT and a binary neural network turned into hardware with Vitis HLS, and how much faster each got, for CSE 237C."
+summary: "Our FPGA digit classifier went from 6,885 to 51 cycles per image. In simulation, all 21,200 values matched the Python reference."
 image: /assets/images/projects/fpga-dsp/capture.png
 date: 2026-12-07
 cv: project/fpga-dsp
 category: class
+topics: [Systems, Machine learning]
 role: "Group projects for CSE 237C, a new group for each"
 ---
 

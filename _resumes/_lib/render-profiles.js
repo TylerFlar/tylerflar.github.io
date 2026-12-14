@@ -14,28 +14,15 @@
  *   github-bio.txt    the profile bio
  */
 
-const fs = require("fs");
-const path = require("path");
 const { loadMaster, loadProfile, PROFILE_LIMITS: LIMITS } = require("./load.js");
 const { resolvePublicCv } = require("./cv.js");
 const { renderPlain, normalizeBulletText, formatMonthYear, dateRange } = require("./markup.js");
-const { readFrontMatter } = require("./pages.js");
-const { bioParagraphs } = require("./render-web.js");
+const { bioParagraphs, loadWebsite } = require("./render-web.js");
+const { loadProjectPages } = require("./pages.js");
+const { portfolio, featuredRefs } = require("./portfolio.js");
 
-const SITE = "https://tylerflar.com";
-const PROJECTS_DIR = path.join(__dirname, "..", "..", "src", "content", "projects");
-
+const SITE = require("../../src/_data/site.json").url;
 const count = (text) => [...text].length;
-
-/** The project page for each CV entry, by its `cv:` reference. */
-function projectPages() {
-    const pages = new Map();
-    for (const file of fs.readdirSync(PROJECTS_DIR).filter((name) => name.endsWith(".md"))) {
-        const front = readFrontMatter(fs.readFileSync(path.join(PROJECTS_DIR, file), "utf8"), file);
-        pages.set(front.cv, `${SITE}/projects/${path.basename(file, ".md")}/`);
-    }
-    return pages;
-}
 
 // ASCII dates in descriptions; the site's own date pickers hold the real ones.
 // One month prints once.
@@ -78,9 +65,12 @@ function projectDescription(project, pages) {
 function renderProfiles() {
     const master = loadMaster();
     const profile = loadProfile();
-    const pages = projectPages();
-    // The CV's entries of one kind, in the CV's order, with the CV's bullets.
     const cv = resolvePublicCv(master);
+    const projects = portfolio(master, loadProjectPages(), featuredRefs(loadWebsite(), cv));
+    const pages = new Map(
+        Object.entries(projects.byRef).map(([ref, page]) => [ref, SITE + page.href])
+    );
+    // The CV's entries of one kind, in the CV's order, with the CV's bullets.
     const onCv = (kind) =>
         cv.sections
             .filter((section) => section.kind === kind)
@@ -217,7 +207,23 @@ function renderProfiles() {
     const readme = [
         "# Tyler Flar",
         "",
-        bio.join("\n\n"),
+        (profile.intro ?? profile.bio)
+            .trim()
+            .replace(/\]\(\//g, "](" + SITE + "/")
+            .replaceAll("\n", "\n\n"),
+        "",
+        ...(projects.featured.length
+            ? [
+                  "## Featured projects",
+                  "",
+                  projects.featured
+                      .map((ref) => {
+                          const project = projects.byRef[ref];
+                          return `### [${project.title}](${pages.get(ref)})\n\n${project.summary}`;
+                      })
+                      .join("\n\n")
+              ]
+            : []),
         "",
         ...(master.researchInterests
             ? [`**Research:** ${master.researchInterests.trim()}`, ""]

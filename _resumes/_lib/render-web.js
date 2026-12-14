@@ -5,6 +5,7 @@ const path = require("path");
 const yaml = require("js-yaml");
 const { loadMaster, loadInterests, loadProfile, DATA_DIR } = require("./load.js");
 const { resolvePublicCv } = require("./cv.js");
+const { portfolio, featuredRefs } = require("./portfolio.js");
 const { loadProjectPages } = require("./pages.js");
 const { renderBulletHtml, renderHtml, formatMonthYear, courseTitle } = require("./markup.js");
 const { skillName, skillListed } = require("./skills.js");
@@ -23,6 +24,7 @@ const TIMELINE_TYPES = {
 // kind of entry the web-only touches an entry may take.
 const WEBSITE_KEYS = {
     order: null,
+    featuredProjects: null,
     education: ["school"],
     experience: ["org"],
     volunteering: ["org"],
@@ -49,6 +51,15 @@ function validateWebsite(spec) {
             fail(
                 `${label}: unknown key "${key}". It takes ${Object.keys(WEBSITE_KEYS).join(", ")}`
             );
+        }
+        if (
+            key === "featuredProjects" &&
+            (!Array.isArray(value) ||
+                !value.length ||
+                value.some((ref) => typeof ref !== "string" || !ref.trim()) ||
+                new Set(value).size !== value.length)
+        ) {
+            fail("website.yaml featuredProjects: list each published cv reference once");
         }
         const touches = WEBSITE_KEYS[key];
         if (!touches) continue;
@@ -117,28 +128,19 @@ function arrange(sections, order) {
     return order.map((title) => sections.find((section) => section.title === title));
 }
 
-/**
- * The homepage's data: the CV's sections, under its titles and with its
- * entries, in the order website.yaml gives (`sections`). cv.yaml picks the
- * entries, and each shows one line here, its website summary (the bullet marked
- * alt) or else its first CV bullet, so the homepage stays an overview and the CV
- * has the rest. A role links every subproject of its that has a page, the
- * Projects section shows the CV's projects as cards (`refs`), and Skills shows
- * the CV's skills as a card per group. website.yaml adds the order and what's
- * web-only, by entry id, and an id that isn't on the CV fails the build. The
- * bio and the interests row are the homepage's own.
- */
+// The homepage shares the CV timeline. Featured work has its own selection.
 function render() {
     const master = loadMaster();
     const cv = resolvePublicCv(master);
     const spec = loadWebsite();
-    const pages = loadProjectPages();
+    const pages = loadProjectPages().filter((p) => !p.draft);
+    const projects = portfolio(master, pages, featuredRefs(spec, cv));
     const onCv = (kind) =>
         cv.sections
             .filter((section) => section.kind === kind)
             .flatMap((section) => section.entries);
 
-    // website.yaml dresses what the CV shows and nothing else.
+    // Timeline overrides only apply to selected entries.
     const tweaks = (key, kind) => {
         const map = spec[key] ?? {};
         const shown = new Set(onCv(kind).map((entry) => entry.id));
@@ -170,8 +172,8 @@ function render() {
     // introduces.
     const linkLine = (label, items) => (items.length ? { label, items } : null);
     const pageHref = (ref) => {
-        const page = pages.find((candidate) => candidate.cv === ref && !candidate.draft);
-        return page ? `/projects/${path.basename(page.file, ".md")}/` : null;
+        const page = projects.byRef[ref];
+        return page?.archived ? undefined : page?.href;
     };
 
     const items = {
@@ -187,7 +189,7 @@ function render() {
         role: (entry) => {
             const tweak = roleTweak(entry.id);
             const label = `homepage ${entry.id}`;
-            // Every subproject in the record that has a page, even one the CV
+            // Every subproject with a listed page, even one the CV
             // leaves off: the homepage line covers the whole role.
             const projects = (master.index.role.get(entry.id).subprojects || [])
                 .map((sub) => ({ label: sub.name, href: pageHref(`role/${entry.id}/${sub.id}`) }))
@@ -220,17 +222,16 @@ function render() {
             const label = `homepage publication "${entry.id}"`;
             const links = [];
             if (entry.url) links.push({ label: entry.urlLabel || "Paper", href: entry.url });
-            // The write-up is a page of its own project, so it goes when that
-            // project runs out of budget, and the touch has to go with it.
             const project = publicationTweak(entry.id).project;
             if (project) {
                 const file = `${PROJECT_HREF.exec(project)[1]}.md`;
-                if (!pages.some((page) => page.file === file)) {
+                const page = pages.find((page) => page.file === file);
+                if (!page) {
                     fail(
                         `website.yaml publications ${entry.id}: there's no project page at "${project}" (src/content/projects/${file}). Take the touch off: the paper stays, with its own link.`
                     );
                 }
-                links.push({ label: "Project write-up", href: project });
+                if (pageHref(page.cv)) links.push({ label: "Project write-up", href: project });
             }
             return {
                 title: entry.title,
@@ -270,7 +271,7 @@ function render() {
             return { kind, title, text: renderHtml(section.text, "master.yaml researchInterests") };
         }
         if (kind === "project") {
-            return { kind, title, refs: section.entries.map((entry) => `project/${entry.id}`) };
+            return { kind, title, refs: projects.featured };
         }
         return { kind, title, type: TIMELINE_TYPES[kind], items: section.entries.map(items[kind]) };
     });
@@ -278,10 +279,14 @@ function render() {
     // The about-me text from profile.yaml, and the interests row under it. The
     // bio is a paragraph to a line of the YAML's folded text.
     const about = loadProfile();
+    if (spec.featuredProjects && !sections.some((s) => s.kind === "project")) {
+        sections.push({ kind: "project", title: "Projects", refs: projects.featured });
+    }
     return {
+        projects,
         sections: arrange(sections, spec.order),
         profile: {
-            bio: bioParagraphs(about.bio).map((paragraph, i) =>
+            bio: bioParagraphs(about.intro ?? about.bio).map((paragraph, i) =>
                 renderHtml(paragraph, `profile.yaml bio, paragraph ${i + 1}`)
             )
         },
@@ -300,4 +305,4 @@ function bioParagraphs(bio) {
         .filter(Boolean);
 }
 
-module.exports = { render, arrange, validateWebsite, bioParagraphs };
+module.exports = { render, arrange, validateWebsite, bioParagraphs, loadWebsite };

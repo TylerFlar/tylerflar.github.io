@@ -296,7 +296,7 @@ test("an entry out of budget can't print, and stays in master.yaml", () => {
         { today, cv: true }
     );
     assert.deepEqual(problems, [
-        'project "tiny" is out of budget, so the CV can\'t print it: its 0.1 full-time months (1 month at 3 hours a week) are 0.1% of the 100-month career, which earns 1, and it has lost 1 since it ended in 2024-03, one for each quarter of the career since. Take it off the CV, under off.room in cv.yaml. It stays in master.yaml, and its page comes off the site.',
+        'project "tiny" is out of budget, so the CV can\'t print it: its 0.1 full-time months (1 month at 3 hours a week) are 0.1% of the 100-month career, which earns 1, and it has lost 1 since it ended in 2024-03, one for each quarter of the career since. Take it off the CV, under off.room in cv.yaml. It stays in master.yaml. Unlisted pages keep their URLs.',
         "Java (skills.languages) only comes from work that's out of budget (project \"tiny\"), so the CV can't print it. Take it off the Skills in cv.yaml."
     ]);
     // EC2 is only tiny's too, but "AWS (Lambda)" doesn't print it.
@@ -355,7 +355,7 @@ test("a budget due to drop under what prints within three months is a note first
     );
 });
 
-test("a page comes off the site when its entry runs out of budget, with a note first", () => {
+test("a page becomes unlisted with advance notice", () => {
     const start = key(2020, 1);
     // A one-month project, ended at month 29: it runs out at month 39.
     const tiny = { id: "tiny", start: ym(start + 29), end: ym(start + 29) };
@@ -377,18 +377,16 @@ test("a page comes off the site when its entry runs out of budget, with a note f
     // Further out than three months, nothing to say.
     assert.deepEqual(pageNotes(record, pages, { today: start + 35 }), []);
     assert.deepEqual(pageNotes(record, pages, { today: start + 37 }), [
-        `project "tiny" runs out of budget in ${ym(start + 39)}, so its page (tiny.md) comes off the site then.`
+        `project "tiny" runs out of budget in ${ym(start + 39)}, so its page (tiny.md) becomes unlisted then.`
     ]);
-    assert.deepEqual(pageNotes(record, pages, { today: start + 39 }), [
-        'project "tiny" is out of budget, so its page (tiny.md) comes off the site: delete it and its pictures.'
-    ]);
+    assert.deepEqual(pageNotes(record, pages, { today: start + 39 }), []);
     // A paper that came out of tiny changes nothing for the page: the paper has
     // a budget of its own, and the project's page still goes with the project's.
     const withPaper = {
         ...record,
         publications: [{ id: "paper", authors: "**Me** and A. Other", date: ym(start + 45) }]
     };
-    assert.equal(pageNotes(withPaper, pages, { today: start + 46 }).length, 1);
+    assert.equal(pageNotes(withPaper, pages, { today: start + 46 }).length, 0);
     const paper = budgetRows(withPaper, { today: start + 46 }).find(
         (row) => row.kind === "publication"
     );

@@ -5,6 +5,7 @@ image: /assets/images/projects/mcp-servers/capture.png
 date: 2026-04-16
 cv: project/mcp-servers
 category: software
+topics: [AI agents, Web]
 role: "Personal project, for my agent platform Tasque"
 links:
     - { label: Canvas, href: "https://github.com/TylerFlar/claude-canvas-mcp" }

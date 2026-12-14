@@ -6,6 +6,7 @@ coverFit: contain
 date: 2025-12-12
 cv: project/parallel-computing
 category: class
+topics: [Systems]
 role: "Class projects for CSE 260, each with a different partner"
 ---
 

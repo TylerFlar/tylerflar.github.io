@@ -1,10 +1,8 @@
 # The about-me text: the parts of the public face that aren't on the CV.
 # Every field is shown verbatim, so what's written here is what people read:
 #
-#   bio               the homepage hero, a paragraph to each block here (leave
-#                     a blank line between them); LinkedIn's About is the same
-#                     text without the links, plus a pointer to tylerflar.com,
-#                     and the GitHub README keeps the links
+#   intro             short homepage introduction and GitHub README opening
+#   bio               full LinkedIn About, plus a link to the site
 #   linkedinHeadline  LinkedIn's headline, 220 characters at most
 #   githubBio         the GitHub profile bio, 160 characters at most
 #
@@ -13,6 +11,16 @@
 #
 # The schema is closed: an unknown key fails the build. Text uses the same
 # markup as master.yaml (**bold**, *italic*, [text](url)).
+
+intro: >-
+  I build software for robots and for training AI agents. At UC San Diego I
+  worked on [robotic endoscope navigation](/projects/endoscopic-navigation/)
+  and led [drone wildlife tracking](/projects/radio-telemetry-tracker/).
+  I've interned at Brightree, Leidos and Cubic.
+
+  I maintain [Jackdaw](/projects/jackdaw/), a reinforcement learning simulator,
+  and run [Lycanworks](https://lycanworks.com), a 3D avatar studio. I finish my
+  CS master's at UC San Diego in March 2027.
 
 bio: >-
   Until November 2026 I worked on

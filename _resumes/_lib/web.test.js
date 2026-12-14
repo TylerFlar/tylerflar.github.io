@@ -9,10 +9,8 @@ const { loadMaster, DATA_DIR } = require("./load.js");
 const { resolvePublicCv } = require("./cv.js");
 const { render, arrange, validateWebsite, bioParagraphs } = require("./render-web.js");
 
-// The homepage shows what the CV shows: the same sections with the same
-// entries, its coursework by title, its projects as the cards and its skills.
-// Only the order is the homepage's own, from website.yaml, since a web page
-// leads with the work.
+// The homepage shares the CV's timeline and skills. It selects featured
+// projects independently and shows only listed pages.
 
 const site = render();
 const cv = resolvePublicCv(loadMaster());
@@ -34,7 +32,9 @@ test("each section shows the CV's entries, one line each", () => {
         if (section.kind === "project") {
             assert.deepEqual(
                 section.refs,
-                printed.entries.map((entry) => `project/${entry.id}`)
+                yaml
+                    .load(fs.readFileSync(path.join(DATA_DIR, "website.yaml"), "utf8"))
+                    .featuredProjects.filter((ref) => !site.projects.byRef[ref].archived)
             );
         } else if (section.kind === "skills") {
             // Each skill is its name, with what its parentheses list as details.
@@ -100,7 +100,7 @@ test("website.yaml takes only its own keys", () => {
 });
 
 test("a paper's write-up link is a project page's address", () => {
-    // The page is its project's, and goes when the project runs out of budget.
+    // When the project runs out of budget, the write-up becomes unlisted.
     // The paper stays on the CV either way, so the link is optional.
     const spec = { publications: { paper: { project: "/projects/some-robot/" } } };
     assert.doesNotThrow(() => validateWebsite(spec));
@@ -114,7 +114,12 @@ test("a paper's write-up link is a project page's address", () => {
     const papers = site.sections.find((section) => section.type === "publication");
     for (const paper of papers?.items ?? []) {
         for (const link of paper.links?.items ?? []) {
-            assert.ok(link.href.startsWith("https://") || link.href.startsWith("/projects/"));
+            assert.ok(
+                link.href.startsWith("https://") ||
+                    Object.values(site.projects.byRef).some(
+                        (page) => page.href === link.href && !page.archived
+                    )
+            );
         }
     }
 });

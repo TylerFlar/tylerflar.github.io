@@ -5,6 +5,7 @@ image: /assets/images/projects/baboons-on-the-move/cover.jpg
 date: 2024-12-12
 cv: role/e4e/baboons
 category: research
+topics: [Machine learning, Robotics]
 role: "Led data collection and benchmarking, and reimplemented the AGMM and MMB baselines"
 links:
     - { label: AGMM code, href: "https://github.com/UCSD-E4E/baboon-agmm" }
