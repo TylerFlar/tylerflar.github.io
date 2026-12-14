@@ -320,6 +320,12 @@ roles:
           Researched autonomous navigation for a robotic endoscope with a medical robotics
           company and UC San Diego Health physicians, and built a pipeline that tracks
           the scope, scored on held-out runs.
+      - id: research-vision
+        rewords: surgical-research
+        text: >-
+          Built a computer vision pipeline to track a robotic endoscope and scored it on
+          held-out runs in a study with a medical robotics company and UC San Diego Health
+          physicians.
       - id: research-pipelines
         rewords: surgical-research
         text: >-
@@ -665,6 +671,12 @@ roles:
           Built a read-only Node.js MCP server that checks AI-written SQL before it runs on
           Brightree's patient and billing API logs, rejecting any with one of 26 write or
           admin keywords or a table read without the NOLOCK hint.
+      - id: sql-mcp-tests
+        rewords: sql-mcp
+        text: >-
+          Built a read-only Node.js MCP server for Brightree's patient and billing API logs
+          and wrote tests to check it accepts valid queries and rejects a write after a
+          read in the same batch.
       - id: sql-mcp-short
         rewords: sql-mcp
         text: >-
@@ -1076,6 +1088,12 @@ roles:
               Reimplemented two published motion-detection baselines with no usable public
               code from their papers (AGMM in C++/OpenCV, MMB in MATLAB with the filter its
               paper describes but doesn't ship) to benchmark a baboon tracker.
+          - id: baselines-metrics
+            rewords: baselines
+            text: >-
+              Reimplemented two motion detectors from their papers and measured precision,
+              recall and F1 for the MMB detector and our baboon tracker on drone and
+              satellite footage.
           - id: baselines-cpp
             rewords: baselines
             text: >-
@@ -1363,6 +1381,7 @@ projects:
       - CloudFront
       - Aurora DSQL
       - Terraform
+      - Docker
       - PostgreSQL
       - SQLAlchemy
       - React
@@ -1546,6 +1565,12 @@ projects:
           Deployed the Arena from GitHub Actions through OIDC roles, moving traffic back
           when a release failed its smoke test, with CloudWatch alarms on Lambda errors and
           CloudFront 5xx emailed through SNS.
+      - id: ops-docker
+        rewords: ops
+        text: >-
+          Deployed Jackdaw Arena to AWS Lambda with GitHub Actions and Docker. If a release
+          failed its smoke test, the deployment restored the previous API version and the
+          Docker image for background tasks.
       - id: ops-alarms
         rewords: ops
         text: >-
