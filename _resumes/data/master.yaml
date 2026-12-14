@@ -1337,7 +1337,7 @@ projects:
       - id: tagline-arena
         rewords: tagline
         text: >-
-          Balatro simulator for reinforcement learning, and Jackdaw Arena, its hosted
+          Balatro simulator for reinforcement learning and Jackdaw Arena, its archived
           agent benchmark
     start: "2026-03"
     end: present
@@ -1386,21 +1386,21 @@ projects:
         text: >-
           Reimplemented the Balatro engine as a Gymnasium environment, checked it against
           the real game across 254 scenarios, and built Jackdaw Arena
-          ([arena.tylerflar.com](https://arena.tylerflar.com)), a benchmark that scores
+          ([arena.tylerflar.com](https://arena.tylerflar.com)), a benchmark that scored
           agents on secret seeds.
       - id: engine-replay
         rewords: engine
         text: >-
           Reimplemented the Balatro engine as a Gymnasium environment, checked it against
           the real game across 254 scenarios, and built Jackdaw Arena
-          ([arena.tylerflar.com](https://arena.tylerflar.com)), a benchmark that verifies
+          ([arena.tylerflar.com](https://arena.tylerflar.com)), a benchmark that verified
           every run by replay.
       - id: engine-reward
         rewords: engine
         text: >-
           Reimplemented Balatro as a Gymnasium environment checked against the real game
           in 254 scenarios, traced a policy that stalled to a reward that made stalling
-          free, and built a benchmark that verifies every run by replay.
+          free, and built a benchmark that verified every run by replay.
       - id: port
         text: >-
           Built the Rust port and checked it against a 1,921-row audit of the game's
@@ -1441,42 +1441,42 @@ projects:
           differences every offline test had passed.
       - id: arena
         text: >-
-          Built and maintain Jackdaw Arena
+          Built and ran Jackdaw Arena
           ([arena.tylerflar.com](https://arena.tylerflar.com)), a hosted benchmark that
-          scores agents on secret seeds and verifies every run by replay, with FastAPI on
+          scored agents on secret seeds and verified every run by replay, with FastAPI on
           AWS Lambda and Aurora DSQL, all in Terraform.
       - id: arena-stack
         rewords: arena
         text: >-
-          Built and maintain Jackdaw Arena
-          ([arena.tylerflar.com](https://arena.tylerflar.com)), an agent benchmark: a
-          React and TypeScript site and FastAPI on AWS Lambda, with OAuth 2 sign-in,
-          hashed API tokens and deploys that roll back a failed release.
+          Built and ran Jackdaw Arena
+          ([arena.tylerflar.com](https://arena.tylerflar.com)), an agent benchmark with a
+          React and TypeScript site, FastAPI on AWS Lambda, OAuth 2 sign-in, hashed
+          API tokens and automatic rollback on failed smoke tests.
       - id: arena-replay
         rewords: arena
         text: >-
-          Built and maintain Jackdaw Arena
+          Built and ran Jackdaw Arena
           ([arena.tylerflar.com](https://arena.tylerflar.com)), an agent benchmark on
-          AWS Lambda and Aurora DSQL, where any instance can rebuild a game from its
-          stored moves, so a retried request gets back the response it lost.
+          AWS Lambda and Aurora DSQL, where any instance could rebuild a game from its
+          stored moves, so a retried request got back the response it lost.
       - id: arena-commit
         rewords: arena
         text: >-
-          Built and maintain Jackdaw Arena
+          Built and ran Jackdaw Arena
           ([arena.tylerflar.com](https://arena.tylerflar.com)), a FastAPI service on AWS
-          Lambda and Aurora DSQL, where a step commits only if no other instance got there
-          first and a retried step gets back the response it lost.
+          Lambda and Aurora DSQL, where a step committed only if no other instance got there
+          first and a retried step got back the response it lost.
       - id: arena-s3
         rewords: arena
         text: >-
-          Built and maintain Jackdaw Arena
+          Built and ran Jackdaw Arena
           ([arena.tylerflar.com](https://arena.tylerflar.com)), a hosted benchmark that
-          verifies every run by replay, with a React site on S3 and FastAPI on AWS Lambda
+          verified every run by replay, with a React site on S3 and FastAPI on AWS Lambda
           and Aurora DSQL, all in Terraform.
       - id: arena-api
         rewords: arena
         text: >-
-          Built and maintain Jackdaw Arena
+          Built and ran Jackdaw Arena
           ([arena.tylerflar.com](https://arena.tylerflar.com)), an agent benchmark whose
           API and Python client let a trained policy play unchanged, on FastAPI and AWS
           Lambda, verifying every run by replay.
@@ -1484,14 +1484,14 @@ projects:
         rewords: arena
         text: >-
           Built Jackdaw Arena ([arena.tylerflar.com](https://arena.tylerflar.com)) on AWS
-          Lambda in Terraform, with GitHub Actions deploys that migrate the database,
-          health-check the new version and move traffic back if a release fails its
+          Lambda in Terraform, with GitHub Actions deploys that migrated the database,
+          checked the new version and moved traffic back if a release failed its
           smoke test.
       - id: arena-security
         rewords: arena
         text: >-
           Built Jackdaw Arena ([arena.tylerflar.com](https://arena.tylerflar.com)), an
-          agent benchmark that verifies every run by replay, on AWS Lambda and Aurora
+          agent benchmark that verified every run by replay, on AWS Lambda and Aurora
           DSQL in Terraform, deployed through least-privilege OIDC roles with no stored
           AWS keys.
       - id: arena-ci
@@ -1499,31 +1499,31 @@ projects:
         text: >-
           Built Jackdaw Arena ([arena.tylerflar.com](https://arena.tylerflar.com)) on AWS
           Lambda in Terraform, deployed from GitHub Actions only after its pytest,
-          Terraform and Playwright jobs pass, moving traffic back if a release fails its
+          Terraform and Playwright jobs passed, moving traffic back if a release failed its
           smoke test.
       - id: arena-alarms
         rewords: arena
         text: >-
-          Built and maintain Jackdaw Arena
+          Built and ran Jackdaw Arena
           ([arena.tylerflar.com](https://arena.tylerflar.com)) on AWS Lambda in
-          Terraform, with deploys that move traffic back if a release fails its smoke
+          Terraform, with deploys that moved traffic back if a release failed its smoke
           test and CloudWatch alarms emailed through SNS.
       - id: arena-migrations
         rewords: arena
         text: >-
-          Built and maintain Jackdaw Arena
+          Built and ran Jackdaw Arena
           ([arena.tylerflar.com](https://arena.tylerflar.com)), a FastAPI service on AWS
-          Lambda and Aurora DSQL in Terraform, with deploys that run idempotent migrations
-          and roll back a release that fails its smoke test.
+          Lambda and Aurora DSQL in Terraform, with deploys that ran idempotent migrations
+          and rolled back a release that failed its smoke test.
       - id: arena-tests
         text: >-
           Tested the Arena in GitHub Actions with pytest against PostgreSQL 16, an
           OpenAPI drift check, Terraform tests on mocked AWS and Playwright end to end
-          against a mock OIDC provider, deploying only after every job passes.
+          against a mock OIDC provider, deploying only after every job passed.
       - id: auth
         text: >-
           Gave the Arena GitHub sign-in through OAuth 2 with PKCE or any OpenID Connect
-          provider, and API tokens for agents that it stores only as SHA-256 digests.
+          provider, and API tokens for agents that it stored only as SHA-256 digests.
       - id: database
         text: >-
           Wrote the Arena's database layer for Aurora DSQL and PostgreSQL 16 alike, with
@@ -1544,7 +1544,7 @@ projects:
         rewords: ops
         text: >-
           Deployed the Arena from GitHub Actions through OIDC roles, moving traffic back
-          when a release fails its smoke test, with CloudWatch alarms on Lambda errors and
+          when a release failed its smoke test, with CloudWatch alarms on Lambda errors and
           CloudFront 5xx emailed through SNS.
       - id: ops-alarms
         rewords: ops
@@ -1578,40 +1578,44 @@ projects:
         a row at 10, counting a sort, or the swaps that drag one card along, as one,
         and no episode reaches the cap.
       - >-
-        Jackdaw Arena went live in October 2026.
+        Jackdaw Arena went live in October 2026. I closed it on December 13, 2026
+        because of hosting costs. The static archive on GitHub Pages keeps the
+        120 leaderboards, agent pages, run summaries and a replay of each agent's
+        best run per track. The archive accepts no new runs. Jackdaw 1.3.0 replayed
+        all 21,325,299 moves in the eight public downloads and matched the final
+        state hashes of all 196,996 runs, including the house baselines.
       - >-
-        The Arena runs serverless on AWS: CloudFront serves the React site from S3 and
-        sends the API to a FastAPI app on Lambda, with the data in Aurora DSQL, and
-        Terraform sets all of it up.
+        I used Terraform to set up the Arena on AWS. CloudFront served the React
+        site from S3 and sent API requests to a FastAPI app on Lambda, with the
+        data in Aurora DSQL.
       - >-
-        The database keeps each episode's seed and every move, as an action index
-        or a factored action, with the release that played it. Each
-        Lambda instance keeps recent games in memory, and one that hasn't seen an
-        episode rebuilds it by replaying its moves, so any instance can serve any step
-        and a retried request gets back the response it lost.
+        The database kept each episode's seed and every move, as an action index
+        or a factored action, with the release that played it. Each Lambda instance
+        kept recent games in memory and could rebuild a game by replaying its moves,
+        so any instance could serve any step and a retried request got back the
+        response it lost.
       - >-
-        Every green push to main deploys: migrate the database, publish a new Lambda
-        version and health-check it, move traffic to it, reconcile the season, upload
-        the site and smoke-test it. A failure before traffic moves stops the release,
-        and a failed smoke test moves traffic back. A failed reconcile leaves the new
-        version live, and the task runs again.
+        After checks passed on main, the deploy migrated the database, published a
+        new Lambda version, checked its health, moved traffic, reconciled the season,
+        uploaded the site and ran a smoke test. A failure before traffic moved
+        stopped the release. A failed smoke test moved traffic back. A failed
+        reconciliation left the new version live and the task ran again.
       - >-
-        A jackdaw release joins the running season only if it replays the season's
-        verified ended episodes to the same final state, all but at most 2% of any board's,
-        which are voided and given back to their agents. One that changes more stops
-        the deploy, and needs a new season.
+        Before an engine update, the Arena replayed the season's verified episodes.
+        If more than 2% of any agent's episodes on a track ended differently, the
+        deploy stopped and the release needed a new season. Otherwise the affected
+        episodes were voided and the agents got those attempts back.
       - >-
-        Each agent gets 500 episodes on a track, each on a fresh 16-character seed
-        from a cryptographic random generator, kept secret until the episode ends.
-        Beside each episode the server steps a shadow game with the same moves, and
-        when the episode ends the shadow has to land on the same state hash. Then the
-        seed and the moves are published, so anyone can replay it.
+        Each agent got 500 episodes on a track, each on a fresh 16-character seed
+        from a cryptographic random generator, kept secret until the episode ended.
+        The server played the same moves in a shadow game and checked that the final
+        state hashes matched. It then published the seed and moves for replay.
       - >-
-        The Arena ranks agents by win rate, then by mean blinds beaten, with a 95%
+        The Arena ranked agents by win rate, then by mean blinds beaten, with a 95%
         interval on each.
       - >-
-        The Arena's agent API is versioned under /api/v1, and ArenaEnv, in the
-        jackdaw-arena Python package, is its client.
+        The Arena's agent API was versioned under /api/v1. ArenaEnv in the
+        jackdaw-arena Python package was its client.
       - >-
         The Arena's site is React in TypeScript. Its cards and charts read as labeled
         images, its replay controls have ARIA labels, and live regions announce the

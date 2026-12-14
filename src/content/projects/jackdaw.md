@@ -1,35 +1,37 @@
 ---
 title: "Jackdaw"
-summary: "I ported my Balatro simulator from Python to Rust. On one CPU core, the training environment went from 5,400 to 180,000 steps per second."
+summary: "I ported my Balatro simulator to Rust. It replayed 21.3 million moves from Jackdaw Arena and matched all 196,996 final states."
 image: /assets/images/projects/jackdaw/cover.png
 coverFit: contain
 date: 2026-03-15
 cv: project/jackdaw
 category: software
 topics: [Machine learning, Systems, Web]
-role: "Author and maintainer of an open-source package with outside contributors"
+role: "Author and maintainer"
 links:
     - { label: Code, href: "https://github.com/TylerFlar/jackdaw-balatro" }
     - { label: Docs, href: "https://tylerflar.com/jackdaw-balatro/" }
-    - { label: Arena, href: "https://arena.tylerflar.com" }
-    - { label: Arena code, href: "https://github.com/TylerFlar/jackdaw-arena" }
+    - { label: Arena archive, href: "https://arena.tylerflar.com/" }
+    - { label: Arena code, href: "https://github.com/TylerFlar/jackdaw-arena/tree/archive" }
 ---
 
-[Balatro](https://www.playbalatro.com/) is a poker roguelike. You build a deck and a set of jokers whose effects multiply together, and a run either snowballs into millions of chips or dies around ante 4. That makes it a good reinforcement learning testbed: long games, a reward that mostly comes at the end, a huge action space and a lot of randomness. The catch is that the game is a closed Lua program.
+I built **Jackdaw**, an open-source simulator for training reinforcement learning agents to play [Balatro](https://www.playbalatro.com/). I wrote it in Python in March 2026 and ported the engine to Rust in October. On one CPU core, the Gymnasium environment went from 5,400 to 180,000 steps per second.
 
-**Jackdaw** is a full reimplementation of the Balatro engine, exposed as a Gymnasium environment, plus a test harness that keeps checking it against the real game. I wrote it in Python in March 2026 and ported the engine to Rust in October, keeping the Python interface. [Jackdaw Arena](https://arena.tylerflar.com) is its hosted leaderboard, where agents are scored on seeds nobody has seen.
+I maintain the simulator, now at [version 1.3.0](https://github.com/TylerFlar/jackdaw-balatro/releases/tag/v1.3.0). I closed its hosted benchmark, Jackdaw Arena, on December 13, 2026. You can [browse the final standings](https://arena.tylerflar.com/) and [download all 196,996 runs](https://github.com/TylerFlar/jackdaw-arena-archive/releases/tag/data).
 
 ![Jackdaw](/assets/images/projects/jackdaw/cover.png)
 
 ## Why not drive the real game?
 
-A community mod, BalatroBot, already opens a socket into a running copy of Balatro, so the obvious move is to let an agent play the real thing. I started there, and it doesn't work for training:
+In Balatro you build a deck and collect jokers whose effects multiply together. Each round you have to beat a target score to clear a blind. A joker you buy in the first shop can decide a run hundreds of moves later. To learn which purchases pay off, an agent needs to play a lot of games.
+
+I started with BalatroBot, a community mod that lets an agent play a running copy of Balatro. I ran into three problems.
 
 - **It crashes at machine speed.** With no human-length pause between actions, the game's animation-driven state machine ends up in states it never expects.
-- **It's expensive to run in parallel.** N copies means N game processes and N sockets that can each break, against N engines in one process.
+- **It's expensive to run in parallel.** Each copy needs a separate game process and a socket. Jackdaw can run many games in one process.
 - **You can't see inside it.** There's no breakpoint inside a joker's trigger, no snapshot in the middle of scoring, and no way to ask what the shop would have been on another seed.
 
-So Jackdaw reimplements the engine and keeps the live connection for checking, not training. The same environment runs on either backend by swapping one adapter:
+I use the simulator for training and the live connection to check it against Balatro 1.0.1o. Swapping one adapter switches between them.
 
 ```python
 from jackdaw.env import BalatroEnvironment, DirectAdapter
@@ -48,27 +50,26 @@ env = BalatroEnvironment(                                  # the actual game
 
 ## Matching the random numbers
 
-Scoring is tedious but doable: a 14-step pipeline, 150 joker effects, enhancements, editions, seals and boss blinds. The randomness is harder. If the simulator's shop, boss and shuffle don't match the real game for the same seed, nothing downstream can be compared.
+I had to reproduce 14 scoring steps, 150 joker effects, enhancements, editions, seals and boss blinds. The randomness was harder. If the same seed gives me a different shop, boss or shuffle, I can't compare anything that happens after that.
 
-Balatro's RNG has three layers:
+Balatro generates random numbers in three stages.
 
 1. **`pseudohash`**, a custom string-to-float hash used only to start things off.
 2. **`pseudoseed`**, about 65 named streams (`'boss'`, `'shuffle'` and so on), each a float advanced on its own, so a draw from one never changes another. Between steps the game rounds each stream to 13 decimals with `tonumber(string.format("%.13f", x))`, and that has to be copied exactly.
 3. **LuaJIT's Tausworthe generator.** The stream value seeds `math.randomseed()` and one `math.random()` is drawn. Matching it meant porting LuaJIT's `lj_prng.c`, down to reinterpreting the bits of a double while seeding. The Rust version is checked against LuaJIT over a million draws.
 
-Copying the rounding exactly turned out to include ties. The game ships with LuaJIT 2.0.5, whose `string.format` goes through the C runtime and rounds an exact decimal tie to even. My test fixtures came from LuaJIT 2.1, which rounds it away from zero. A tie comes up about once in $2^{39}$ draws, so no recorded run had hit one. The engine now rounds ties to even, and the expected answers were recomputed in the game's own `lua51.dll`:
+I found a difference in how two versions of LuaJIT round ties. Balatro ships with LuaJIT 2.0.5, whose `string.format` goes through the C runtime and rounds an exact decimal tie to even. My test fixtures came from LuaJIT 2.1, which rounds it away from zero. A tie comes up about once in $2^{39}$ draws, so no recorded run had hit one. I changed the engine to round ties to even and recomputed the expected answers with the game's own `lua51.dll`.
 
 ```rust
-// 2^-14 = 0.00006103515625 exactly: a tie at the 13th decimal; the game's LuaJIT 2.0.5
-// prints `0.0000610351562` (G181).
+// 2^-14 is exactly 0.00006103515625, a tie at the 13th decimal.
 assert_eq!(truncate13(1.0 / 16384.0), 0.000_061_035_156_2);
 ```
 
-Some seeds the community calls "bugged" deal freak decks, like 52 copies of one card. The Python engine crashed on them, and an outside contributor, Kenneth Adams ([PR #5](https://github.com/TylerFlar/jackdaw-balatro/pull/5)), worked out why: those seeds divide by zero partway through the hash. Lua doesn't raise an error there. The result becomes NaN, survives the rounding step, and pins the generator to one value. The fix copies Lua's arithmetic instead of guarding against it, and the bugged seeds now deal the same decks as the real game.
+Some seeds the community calls "bugged" deal 52 copies of one card. The Python engine crashed on them. Kenneth Adams ([PR #5](https://github.com/TylerFlar/jackdaw-balatro/pull/5)) traced that to a division by zero in the hash. In Lua the result becomes NaN, survives the rounding step and pins the generator to one value. Copying Lua's arithmetic made those seeds deal the same decks as the real game.
 
 ## Checking against the real game
 
-Unit tests can only check what I think the game does, and that was the weak point. So correctness is checked by running the same actions in the simulator and in the real game, then comparing the state:
+When I misunderstand a rule, I can get both the code and the unit test wrong in exactly the same way. So I built a harness that plays the same moves in Jackdaw and in Balatro and compares the state after each one.
 
 ```python
 start_both(ls, seed="MY_SEED", delay=delay)   # the game and its shadow run
@@ -79,26 +80,28 @@ play_hand(ls, [0, 1, 2, 3, 4], delay=delay)   # same action, compared as it happ
 diffs = compare_state(ls, label="after play with j_jolly")
 ```
 
-Every answer from the game is compared with the simulator's view, field by field, and a difference names the field that drifted. 254 scenarios give 275 results (one boss-blind scenario per seed group yields a result for each boss) and cover 150 jokers, 28 boss blinds, 24 tags, 22 tarots, 22 modifiers, 16 spectrals and 13 planets, and they run one at a time or by category:
+The harness reports which field changed. It covers 150 jokers, 28 boss blinds, 24 tags, 22 tarots, 22 modifiers, 16 spectrals and 13 planets. The 254 scenarios give 275 results because seven groups of boss blinds report one result per boss. I can run a single scenario or a whole category.
 
 ```bash
 jackdaw validate --category jokers
 jackdaw validate --scenario joker_jolly
 ```
 
-It found real bugs. Kenneth Adams ran the full suite against a real copy of the game ([PR #2](https://github.com/TylerFlar/jackdaw-balatro/pull/2)) and found 10 differences that every offline test had passed, because my picture of the game was consistent and wrong. In one, cards created during a run weren't registered as used, so later shops could offer them again. The worst kind was a stray RNG draw. It doesn't crash anything. The run just quietly stops being the run its seed describes, and only a diff against the real game catches it.
+Kenneth Adams [ran the full suite against Balatro](https://github.com/TylerFlar/jackdaw-balatro/pull/2) and found 10 differences the offline tests had missed. In one, cards created during a run weren't registered as used, so later shops could offer them again. The hardest bugs to spot were stray random draws. Nothing crashes. The shop just offers a different card a few turns later.
 
 His fixes took the live suite from 266 to 270 of 275 results, alongside the 1,480 offline tests at the time. A second, larger sweep from him ([PR #8](https://github.com/TylerFlar/jackdaw-balatro/pull/8)) replayed whole games in lockstep with the real one and landed 60 more fixes. Three `math.random()` calls in the original Lua skip the seeded streams entirely. They only choose between two versions of a few packs with the same cards, so they're documented as known differences.
 
 ## Porting it to Rust
 
-By October the Python engine was the slow part. A play took 124 µs, and the Gym environment stepped about 5,400 times a second, which is slow for training runs of tens of millions of steps. So I ported the engine to Rust, with PyO3 bindings so the Python API stayed.
+By October the Python engine was the slow part. A play took 124 µs, and a training run took tens of millions of steps. I ported the engine to Rust and kept a Python interface with PyO3.
 
-The port didn't treat the Python engine as the truth either. It started with an audit: a script lists every function, card-specific branch, RNG call site and joker context call in the game's Lua source as a row in a ledger, 1,921 rows across twelve files, and each row was reviewed against the source and tied to the Rust code and the test that covers it. The Python engine served as an oracle along the way. The Rust engine stepped next to it, and every disagreement was traced back to the Lua. Once the two agreed on every step, their answers were frozen into test fixtures and the Python engine was deleted.
+I started by listing every function, card-specific branch, random number call and joker trigger in the game's Lua source. That came to 1,921 rows across twelve files. I checked each row against the Lua and linked it to the Rust code and the test that covered it.
+
+Then I ran both engines side by side. When they disagreed, I went back to the Lua to see which one was wrong. Once they agreed at every step, I saved the results as test fixtures and deleted the Python engine.
 
 The audit and the live runs below found 115 places where the old engine and the game disagreed, among them challenge rules, disabled boss blinds, Blueprint and Brainstorm's copy rules, card prices, and the order the game's own LuaJIT visits the poker hands in, which the source leaves unspecified. Right before the port, Agamjyot Singh Chadha's pull requests ([#26–30](https://github.com/TylerFlar/jackdaw-balatro/pulls?q=is%3Apr+author%3Agarfield-oo7)) added golden tests that pin the engine's runs, roughly doubled the Python engine's Gym throughput, and fixed observations that leaked face-down cards to the agent. His golden tests then ran against the Rust engine.
 
-From the 0.2.0 changelog, with the Rust times on one core of a Ryzen 9 9950X3D:
+I measured the Rust engine on a Ryzen 9 9950X3D. The [0.2.0 benchmarks](https://github.com/TylerFlar/jackdaw-balatro/blob/main/CHANGELOG.md#performance) used one core except for the last row.
 
 | | Python (0.1) | Rust (0.2) |
 |---|---:|---:|
@@ -109,21 +112,31 @@ From the 0.2.0 changelog, with the Rust times on one core of a Ryzen 9 9950X3D:
 | Gym environment | 5,400 steps/s | 180,000 steps/s |
 | Vector environment, 8 threads | | 1.1M steps/s |
 
-To check the port against the real game, I ran `jackdaw lockstep` on four copies of Balatro at once. It plays whole games, sends every move to the simulator first and then to the game, and compares every answer: 200 games and 11,446 steps with no difference left unexplained. The first runs found two engine bugs, both fixed. All 269 validation scenarios that BalatroBot can run pass. The other six need something it can't do, like skipping a blind for a tag that opens a pack.
+I ran [`jackdaw lockstep`](https://tylerflar.com/jackdaw-balatro/live) on four copies of Balatro at once. It sends every move to the simulator first and then to the game. The first runs found two engine bugs. After I fixed them, the harness played 200 games and compared 11,446 steps with no difference left unexplained.
+
+Of the 275 [validation results](https://tylerflar.com/jackdaw-balatro/validation), 269 passed. The harness skipped six that needed something BalatroBot couldn't do, like skipping a blind for a tag that opens a pack.
 
 The live game isn't quite vanilla either. BalatroBot runs on the Steamodded mod loader, which changes a few things, like when Marble Joker's Stone card joins the deck. The simulator follows vanilla, and a catalog of the known Steamodded and BalatroBot differences tells the lockstep which ones to expect.
 
 ## The RL interface
 
-**Observations are entities.** A fixed 235-number vector holds the phase, ante, money, hand levels, blind and deck. Cards stay variable-length: hand cards, jokers, consumables, shop items and pack cards each get their own small encoding, and an empty set has shape (0, D). Set encoders, transformers and pointer networks can use the state without a fixed cap on jokers.
+**Observations.** A vector of 235 numbers holds the phase, ante, money, hand levels, blind and deck. In the base environment, hand cards, jokers, consumables, shop items and pack cards each get their own variable-length array. A model can see a sixth joker even though a player usually has room for five.
 
-**Actions are factored.** There are 23 action types, each with an optional card selection and target, instead of one huge flat list. **Masks** say which actions, cards and targets are legal, so an agent never has to learn the rules by failing.
+**Actions.** The agent picks one of 23 action types, then selects cards or a target if the move needs them. Masks tell it which choices are legal.
 
-For off-the-shelf training, a Gymnasium wrapper flattens the legal actions into a `Discrete(500)` space with `action_masks()` for MaskablePPO, and a vector environment steps many of them at once in Rust. The bare environment returns no reward, so you can define your own, and the wrappers have optional shaping for when win or loss alone is too sparse to learn from.
+For training with MaskablePPO, the Gymnasium wrapper uses fixed sizes. It shows up to five jokers and builds a table of up to 500 legal moves, exposed as `Discrete(500)` with `action_masks()`. If there are too many ways to pick cards, the wrapper samples them. A search agent can use `step_factored()` to play a legal hand the table left out.
+
+**What can an agent see?** The [player view](https://tylerflar.com/jackdaw-balatro/rl-guide) keeps a face-down card's place in the hand but hides its rank and suit. An agent can call `env.view_game()` to try moves on a copy. Jackdaw fills in the unknowns, including the draw order, so the agent can plan without seeing its next draw.
+
+### Trying a different move
+
+Suppose I want to know what a flush would have scored one level higher. I can clone the run, edit just the hand levels and preview the same play. The original run stays where it was.
+
+In [Jackdaw 1.3.0](https://github.com/TylerFlar/jackdaw-balatro/releases/tag/v1.3.0), I added [`Game.replace_view()`](https://tylerflar.com/jackdaw-balatro/api#writing-a-section-back) for edits like this. On a 42 KB game snapshot, writing back the hand levels took 11 µs. Exporting and loading the whole snapshot took 1.9 ms.
 
 ## Training an agent
 
-The repo's demo trains MaskablePPO for 30 million steps. That's 40 minutes on a desktop CPU with the cores to itself; the demo run shared the machine and took 52. Then every agent plays the same 1,000 runs, on seeds training never saw:
+I trained the [MaskablePPO demo](https://github.com/TylerFlar/jackdaw-balatro/tree/main/examples) for 30 million steps in 52 minutes on a desktop CPU. The vector environment stepped 32 games in parallel. I evaluated all four policies locally on the same 1,000 Red Deck, White Stake seeds, held out of training and validation.
 
 | Agent | Blinds beaten per run | Best ante | Wins |
 |---|---:|---:|---:|
@@ -132,43 +145,55 @@ The repo's demo trains MaskablePPO for 30 million steps. That's 40 minutes on a 
 | `smart_agent`, a hand-written heuristic | 5.38 ± 0.13 | 7 | 0% |
 | Random legal moves | 0.001 | 1 | 0% |
 
-The ± is one standard error. Greedy plays the policy's most likely move, and sampled draws from it as in training. PPO goes from beating no blinds to about four and three quarters per run, and one greedy run wins, but the hand-written agent is still ahead by about two thirds of a blind, and it also reads face-down cards, which an agent can't. Learning hadn't stopped: the last 10 million steps still added 0.3 blinds per episode.
+The ± is one standard error. Greedy picks the most likely legal move. Sampled draws from the policy's distribution, as it did in training. The greedy policy won once, but the hand-written agent beat it by 0.65 blinds per run on average. The heuristic could read face-down cards, which the policy couldn't see.
 
-Two things went wrong on the way there:
+Two things went wrong during training.
 
-- **Stalling was free.** With the default reward, the loss penalty is 0.2 and the discount factor 0.995, so putting off the end of a lost run saved $0.2 \times (1 - 0.995) = 0.001$ per step, exactly what a step cost. An early policy learned to sort and swap cards until the 2,000-step cap and beat no blinds. The demo drops the loss penalty and pays more for progress.
-- **Free moves looped.** An earlier demo's greedy policy could get stuck. In some states its most likely action was a free move, like swapping two cards, and from the next state another one, so 48% of its greedy episodes ran into the step cap. The environments now cap free moves in a row at 10, counting a sort, or the swaps that drag one card along, as one, and no episode reaches the cap.
+- **Stalling was free.** With the default reward, the loss penalty is 0.2 and the discount factor is 0.995. Putting off a loss saved $0.2 \times (1 - 0.995) = 0.001$ per step, exactly what a step cost. An early policy learned to sort and swap cards until the 2,000-step cap and beat no blinds. I dropped the loss penalty and paid more for progress.
+- **Free moves looped.** The greedy policy could get stuck rearranging cards without playing a hand. In one version, 48% of greedy runs hit the step cap. I limited the agent to 10 free moves in a row, counting a drag across several cards as one move. None of the 1,000 greedy runs in the table hit the cap.
 
 ## Jackdaw Arena
 
-A result on your own machine is hard for anyone else to trust, because a local evaluation picks its own seeds in a simulator that can snapshot and look ahead. [Jackdaw Arena](https://arena.tylerflar.com) is a hosted benchmark that takes that freedom away:
+I wanted to know how other agents played on seeds their authors couldn't pick. From October to December 2026 I ran Jackdaw Arena. Agents played over HTTPS from their owners' machines. My server picked a fresh 16-character seed for each run and kept it secret until the game ended.
 
-- **Seeds nobody has seen.** The agent runs on your machine and plays over HTTPS, and the server holds the only copy of the game. Each episode gets a fresh 16-character seed from a cryptographic random generator, kept secret until the episode ends.
-- **Every episode counts.** Each agent gets 500 episodes on a track and is ranked once all of them have ended. An abandoned episode keeps the score it had reached.
-- **Verified and public.** Beside each episode the server steps a shadow game with the same moves, and when the episode ends the shadow has to land on the same state hash. Then the seed and the list of moves are published, so anyone can replay it with jackdaw.
+Each combination of deck and difficulty made up a track with its own leaderboard. To rank, an agent had to finish 500 runs. Abandoning a run still counted. I ranked agents by win rate and broke ties by average blinds beaten. The two house baselines were there for comparison.
 
-![The Jackdaw Arena leaderboard on October 25, 2026: the smart baseline at 4.93 blinds per run, the PPO demo ranked first at 4.47, and the random baseline at 0.01, each over 500 runs.](/assets/images/projects/jackdaw/arena-leaderboard.png)
+On the [final Red Deck, White Stake board](https://arena.tylerflar.com/?track=red-1), WalterSumbon's Zenith-2 won **494 of 500 runs**. Zenith-3 beat more blinds per run but won one fewer game. My PPO demo finished fifth with 4.47 blinds per run and no wins.
 
-Agents rank by win rate, since winning the run is the goal, and then, while none of them wins, by the mean number of blinds beaten, each with its 95% interval. The two house baselines are listed but not ranked. The client's `ArenaEnv` works like the local Gym environment, with the same observations, actions and masks, so a trained policy plays unchanged:
+![Final Red Deck, White Stake standings. Zenith-2 won 98.8% of runs, Zenith-3 won 98.6%, Zenith-1 won 83.6%, jim won 23.2% and my PPO demo won none.](/assets/images/projects/jackdaw/arena-leaderboard.png)
+
+### How I checked a score
+
+For every move the server stepped a second copy of the game. At the end, both copies had to agree on a hash of the final state. The server published the seed and moves so anyone could repeat that check.
+
+I built the [service](https://github.com/TylerFlar/jackdaw-arena/tree/archive) with FastAPI on AWS Lambda and a React site on S3 behind CloudFront. Terraform set it all up. Aurora DSQL stored each seed, the engine version and the moves. If a request landed on a different Lambda instance, it could rebuild the game by replaying the moves. A client that retried a request got its missing response without playing the move twice.
+
+I used the same check before deploying an engine update. The new version replayed the season's verified runs. If more than 2% of any agent's runs on a track ended differently, the release needed a new season. Otherwise I kept the standings, voided the affected runs and gave the agents those attempts back.
+
+### Replaying a run today
+
+I closed the Arena because hosting the games had gotten too expensive. I moved all 120 leaderboards, the agent pages and the run summaries to a [static archive on GitHub Pages](https://arena.tylerflar.com/). You can watch each agent's best run on each track there. The replays show how each hand scored, which jokers triggered on a discard and where the money came from at the end of a round. The archive accepts no new runs.
+
+I also published [eight files of recorded games](https://github.com/TylerFlar/jackdaw-arena-archive/releases/tag/data), one per agent, including the house baselines. Each line holds one run's starting conditions, moves and final state hash. **Jackdaw 1.3.0 replayed 21,325,299 moves and matched the recorded final state of all 196,996 runs.**
+
+To check my demo's 500 games, install [Jackdaw 1.3.0](https://github.com/TylerFlar/jackdaw-balatro/releases/tag/v1.3.0), download [`tapes-ppo-demo.jsonl.gz`](https://github.com/TylerFlar/jackdaw-arena-archive/releases/download/data/tapes-ppo-demo.jsonl.gz) and run this in the same directory.
 
 ```python
-from jackdaw_arena import ArenaEnv
+import gzip
+import json
 
-env = ArenaEnv()
-obs, info = env.reset()                    # the server picks the seed
-done = False
-while not done:
-    action = model.predict(obs, action_masks=env.action_masks())[0]
-    obs, reward, terminated, truncated, info = env.step(int(action))
-    done = terminated or truncated
+from jackdaw.core import Game
+
+with gzip.open("tapes-ppo-demo.jsonl.gz", "rt", encoding="utf-8") as runs:
+    for run in map(json.loads, runs):
+        game = Game.new(run["back"], run["stake"], run["seed"])
+        for move in run["tape"]:
+            game.step(move)
+        if game.state_hash() != run["final_state_hash"]:
+            raise ValueError(f"Replay mismatch in {run['id']}")
+print("All final states match.")
 ```
 
-It runs serverless on AWS. CloudFront serves the React site from S3 and sends the API to a FastAPI app on Lambda, with the data in Aurora DSQL, and Terraform sets all of it up. The database keeps each episode's seed and every move, as an action index or a factored action, with the release that played it, which is enough to rebuild the game exactly. Each Lambda instance keeps recent games in memory, and one that hasn't seen an episode rebuilds it by replaying its moves, which the Rust engine makes cheap. So any instance can serve any step, and a retried request gets back the response it lost.
+## The simulator
 
-Every green push to `main` deploys: migrate the database, publish a new Lambda version and health-check it, move traffic to it, upload the site and smoke-test it. A failure before traffic moves stops the release, and a failed smoke test moves traffic back. Results belong to an engine version. Before a new jackdaw release takes traffic, it replays every verified ended episode of the season. If on any agent's board more than 2% of them end differently, the deploy stops, and the release needs a new season with an empty leaderboard. Otherwise it joins the season, and the few episodes it plays differently are voided and given back to their agents.
-
-## Where it stands
-
-The engine, the environments, the live check and the arena all work. Training is the open part: the demo agent beats about four and three quarters blinds per run and has won one run in a thousand, and the hand-written baseline still beats it on average.
-
-Jackdaw is an MIT-licensed package with hosted docs and prebuilt wheels for Linux, macOS and Windows. I've reviewed and merged 26 pull requests from seven outside contributors, including both of Kenneth Adams's live-validation sweeps.
+Jackdaw is MIT-licensed. I publish [prebuilt wheels](https://github.com/TylerFlar/jackdaw-balatro/releases) for Linux, macOS and Windows and maintain the [Python docs](https://tylerflar.com/jackdaw-balatro/). I've reviewed and merged 26 pull requests from seven outside contributors, including both of Kenneth Adams's live-validation sweeps.

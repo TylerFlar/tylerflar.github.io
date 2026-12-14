@@ -18,9 +18,9 @@ intro: >-
   and led [drone wildlife tracking](/projects/radio-telemetry-tracker/).
   I've interned at Brightree, Leidos and Cubic.
 
-  I maintain [Jackdaw](/projects/jackdaw/), a reinforcement learning simulator,
-  and run [Lycanworks](https://lycanworks.com), a 3D avatar studio. I finish my
-  CS master's at UC San Diego in March 2027.
+  I maintain [Jackdaw](/projects/jackdaw/), a Balatro simulator for reinforcement
+  learning, and run [Lycanworks](https://lycanworks.com), a 3D avatar studio.
+  I finish my CS master's at UCSD in March 2027.
 
 bio: >-
   Until November 2026 I worked on
@@ -39,10 +39,11 @@ bio: >-
   I take it from there.
 
   On the side I run [Lycanworks](https://lycanworks.com), a one-person studio
-  that sells avatar bases for VRChat, and maintain
+  that sells avatar bases for VRChat. I also maintain
   [Jackdaw](https://tylerflar.com/projects/jackdaw/), an open-source Balatro
-  simulator for reinforcement learning, and its hosted leaderboard. I finish my
-  CS master's at UC San Diego in March 2027.
+  simulator for reinforcement learning. I built and ran Jackdaw Arena, its
+  agent benchmark, and archived 196,996 runs. I finish my CS master's at
+  UC San Diego in March 2027.
 
 linkedinHeadline: >-
   Robotics software and reinforcement learning · UC San Diego MS in CS, March 2027
