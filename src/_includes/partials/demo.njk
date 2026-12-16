@@ -1,0 +1,22 @@
+{% if demo.graphic %}
+<figure class="demo demo--{{ demo.id }}" id="demo" aria-label="{{ demo.graphic | escape }}" hidden>
+    <div class="demo-stage"{% if demo.id == 'music' %} data-samples="{{ music | dump | escape }}"{% endif %}>
+        <canvas width="1440" height="640" role="img" aria-label="{{ demo.graphic | escape }}"></canvas>
+    </div>
+    {% if demo.id == "graph" or demo.id == "wave" %}
+    <figcaption class="demo-readout"><span class="demo-step"></span><span class="demo-value"></span></figcaption>
+    {% endif %}
+    {% if demo.choices %}
+    <div class="demo-modes" role="group" aria-label="{{ demo.group | escape }}">
+        {% for choice in demo.choices %}
+        <button type="button" aria-pressed="false" aria-label="Play {{ choice | escape }}">{{ choice | escape }}</button>
+        {% endfor %}
+    </div>
+    {% endif %}
+</figure>
+{% if demo.fallback %}
+<noscript><img src="{{ demo.fallback }}" alt="{{ demo.graphic | escape }}"></noscript>
+{% endif %}
+{% else %}
+{% include "demos/" + demo.id + ".njk" %}
+{% endif %}

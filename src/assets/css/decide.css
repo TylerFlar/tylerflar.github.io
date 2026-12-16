@@ -1,0 +1,28 @@
+.project .demo--decide {
+    width: min(100%, 34rem);
+}
+.views {
+    position: relative;
+}
+.project .observation img {
+    width: 100%;
+    margin: 0;
+    box-shadow: none;
+    border-radius: 0.45rem;
+    aspect-ratio: 16/9;
+    height: auto;
+}
+.observation span {
+    position: absolute;
+    top: 0.6rem;
+    left: 0.6rem;
+    color: white;
+    font-weight: 600;
+    padding: 0.2rem 0.46rem;
+    border-radius: 0.32rem;
+    background: #13242ce6;
+}
+.project .demo--decide figcaption {
+    margin-top: 0.45rem;
+    font-size: 0.75rem;
+}

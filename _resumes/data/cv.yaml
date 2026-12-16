@@ -24,16 +24,16 @@ sections:
           - HTML/CSS
           - "C#"
           - SQL
-          - Rust
           - Bash
+          - Rust
           - PowerShell
           - MATLAB
       - systems:
           - Git
           - pytest
           - Python packaging (uv, maturin)
-          - Playwright
           - Markdown
+          - Playwright
           - Linux
           - OpenMP
           - Vitis HLS
@@ -45,16 +45,16 @@ sections:
           - Docker
           - Terraform
           - OpenTelemetry
-      - web: [React, Node.js, FastAPI, Vite/Vitest, OAuth/OIDC, Eleventy, Tailwind CSS, Astro]
+      - web: [React, Node.js, Eleventy, FastAPI, Vite/Vitest, OAuth/OIDC, Tailwind CSS, Astro]
       - ml:
           - PyTorch
           - NumPy
           - matplotlib
           - Hugging Face Transformers
           - Jupyter
-          - Gymnasium
           - scikit-learn
           - pandas
+          - Gymnasium
       - robotics:
           - OpenCV
           - Unity
@@ -65,18 +65,19 @@ sections:
           - Software-defined radio
       - data: [SQLAlchemy, SQLite, PostgreSQL, Neo4j, SQL Server, Oracle]
   - Experience:
+      arclab: [surgical-research, endonav.fusion, endonav.simulator, endonav.odometry-held-out]
       lycanworks: [studio, release, audience]
       aquamesh: [scope]
-      arclab: [surgical-research, endonav.approach, endonav.fusion, endonav.simulator]
       resmed: [docs-toolchain, sql-mcp, usage-analysis]
-      e4e: [lead-zoo, rtt.modernized, rtt.software]
+      e4e: [lead-zoo, rtt.modernized-matrice, rtt.software-sim]
       leidos: [doj-monitoring, rca-automation, return-offer]
       ta: all
       cubic: [doors-traceability]
-  - Publications
+  - Publications:
+      chaser: { note: combined }
   - Projects:
-      jackdaw: [engine]
       fpga-dsp: [kernels-bnn]
+      jackdaw: [engine]
       tasque: [experiment]
   - Leadership:
       triton-tails: [founding]
@@ -108,8 +109,11 @@ off:
     arclab.endonav.localization: ARC Lab's budget is 4, and the fusion pipeline shows the same thing more strongly. It took over from this one, on the same joint log and video, and gives the scope's pose on every frame where this gave its region.
     arclab.endonav.exploration: ARC Lab's budget is 4. The fusion pipeline is newer and runs on the robot's own joint log and video, where this pipeline ran on phantom footage.
     arclab.endonav.unity: ARC Lab's budget is 4, and the simulator bullet shows the simulator work with a result. This is the Unity side of it.
-    arclab.endonav.odometry: ARC Lab's budget is 4. It has real numbers, but they come from renders, and the fusion pipeline ran on the robot's own footage. The first ARC Lab bullet back if there's room, for those numbers.
+    arclab.endonav.approach: The graph was a proposal. The other bullets cover the system I built and what I measured.
+    arclab.endonav.odometry: The selected wording gives the test count, the synthetic data source and the result for predicting feature loss.
     e4e.lead: lead-zoo says the same and adds the go-between work with the San Diego Zoo Wildlife Alliance.
+    e4e.rtt.modernized: The field trial wording gives the payload components and the conditions behind the time comparison.
+    e4e.rtt.software: The selected wording includes the simulated link I used to test without hardware.
     e4e.rtt.readme: The tracker's results and its software come first, and E4E holds at three bullets, which is what page 2 has room for.
     e4e.rtt.records: The tracker's results and its software come first, and E4E holds at three bullets, which is what page 2 has room for.
     e4e.baboons: It ended in 2024, and the radio tracker is the stronger of the two projects.

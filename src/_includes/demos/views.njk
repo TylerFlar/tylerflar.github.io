@@ -1,0 +1,11 @@
+<figure class="demo demo--decide views--{{ kind }}" id="{{ 'demo' if kind == 'scene' else 'clermont' }}" aria-label="{{ city }} Navigator observations">
+    <div class="views" role="group" aria-label="Saved views of {{ city }}">
+        {% for file, label, description in views %}
+        <div class="observation"{% if not loop.first %} hidden{% endif %}>
+            <span>{{ label }}</span>
+            <img src="/assets/images/projects/active-perception/{{ file }}.jpg" alt="{{ description }}" loading="lazy">
+        </div>
+        {% endfor %}
+    </div>
+    <figcaption>Google Street View · {{ city }}</figcaption>
+</figure>

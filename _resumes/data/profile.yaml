@@ -13,42 +13,43 @@
 # markup as master.yaml (**bold**, *italic*, [text](url)).
 
 intro: >-
-  I build software for robots and for training AI agents. At UC San Diego I
-  worked on [robotic endoscope navigation](/projects/endoscopic-navigation/)
-  and led [drone wildlife tracking](/projects/radio-telemetry-tracker/).
-  I've interned at Brightree, Leidos and Cubic.
+  I build and test software for robots. At UC San Diego I wrote the field
+  software and ground station for a [drone that tracks wildlife](/projects/radio-telemetry-tracker/).
+  At the ARC Lab I work on [tracking a robotic endoscope](/projects/endoscopic-navigation/)
+  from its video and joint readings.
 
-  I maintain [Jackdaw](/projects/jackdaw/), a Balatro simulator for reinforcement
-  learning, and run [Lycanworks](https://lycanworks.com), a 3D avatar studio.
-  I finish my CS master's at UCSD in March 2027.
+  I also built [Jackdaw](/projects/jackdaw/), a simulator for reinforcement
+  learning. I finish my CS master's at UC San Diego in March 2027.
 
 bio: >-
-  Until November 2026 I worked on
-  [autonomous navigation for a robotic endoscope](https://tylerflar.com/projects/endoscopic-navigation/)
-  in UC San Diego's Advanced Robotics and Controls Lab, and that fall I
-  interned at AquaMesh on the software and calibration of AquaSpectra, an
-  in-water optical sensor first built for Scripps Institution of Oceanography.
+  I build robotics software. A question I keep coming back to is how to
+  test it when I don't have the robot in front of me.
 
-  In summer 2026 I was a technical product manager intern at Brightree, where I
-  built a docs-as-code pipeline for its API guides and analyzed 553M production
-  API requests. In 2025 I interned at Leidos, where I led a DOJ program's
-  monitoring overhaul and got a return offer, and in 2023 I interned at Cubic.
-  Before the lab I led
-  [drone wildlife-tracking projects](https://tylerflar.com/projects/radio-telemetry-tracker/)
-  at Engineers for Exploration. Given a task or a pointer to where things live,
-  I take it from there.
+  At UC San Diego's Advanced Robotics and Controls Lab, I work on
+  [navigation for a robotic endoscope](https://tylerflar.com/projects/endoscopic-navigation/).
+  I combined video with the robot's joint log to track the scope on recorded
+  runs. To see where visual tracking broke down, I wrote a kidney generator
+  in Python and rendered 4,532 frames across 12 simulated kidneys.
 
-  On the side I run [Lycanworks](https://lycanworks.com), a one-person studio
-  that sells avatar bases for VRChat. I also maintain
-  [Jackdaw](https://tylerflar.com/projects/jackdaw/), an open-source Balatro
-  simulator for reinforcement learning. I built and ran Jackdaw Arena, its
-  agent benchmark, and archived 196,996 runs. I finish my CS master's at
-  UC San Diego in March 2027.
+  At Engineers for Exploration I led a [drone wildlife tracking project](https://tylerflar.com/projects/radio-telemetry-tracker/)
+  for the San Diego Zoo Wildlife Alliance. I wrote the payload software,
+  the radio protocol and the ground station. A simulated radio link let us
+  run the software without the hardware. In field trials, about 4 hours of
+  tracking on foot became one 20-minute flight.
+
+  For [CHASER](https://hichristensen.com/publication/2026-chaser/), a legged
+  robot that follows a person, I built the Bluetooth module with a C program
+  and a C++ ROS node. When the camera loses sight of the person, the robot
+  still has a heading to follow.
+
+  I've interned at Brightree, Leidos and Cubic. I built
+  [Jackdaw](https://tylerflar.com/projects/jackdaw/), an open-source simulator
+  for reinforcement learning, and run [Lycanworks](https://lycanworks.com),
+  a 3D avatar studio. I finish my CS master's at UC San Diego in March 2027.
 
 linkedinHeadline: >-
-  Robotics software and reinforcement learning · UC San Diego MS in CS, March 2027
+  Robotics software · Simulation, testing and sensor fusion · Python, C++, ROS · UC San Diego MS in CS, March 2027
 
 githubBio: >-
-  Maintainer of Jackdaw, a Balatro simulator for reinforcement learning.
-  Researched robotic endoscopy at UC San Diego. Interned at Brightree, Leidos
-  and Cubic.
+  I work on robotic endoscope navigation at UC San Diego's ARC Lab. I built a
+  drone wildlife tracker and Jackdaw, an RL simulator. MS in CS, March 2027.

@@ -1,0 +1,26 @@
+<figure class="demo demo--bench" id="demo" aria-label="20 timings for each of six Stoatix cases, in milliseconds">
+    {% set limit = 50 %}
+    {% for row in benchmarks %}
+        {% for time in row.samples %}
+            {% if time > limit %}{% set limit = ((time / 50) | round(0, "ceil")) * 50 %}{% endif %}
+        {% endfor %}
+    {% endfor %}
+    <div class="bench-row bench-head"><span>Case</span><span>Runs (ms)</span><span>Median</span><span>P95</span></div>
+    {% for row in benchmarks %}
+    <div class="bench-row">
+        <span>{{ row.name }}</span>
+        <svg viewBox="0 0 300 31" preserveAspectRatio="none" role="img" aria-label="20 timings for {{ row.name }}">
+            <path d="M0 0v31M75 0v31M150 0v31M225 0v31M300 0v31" stroke="var(--border)"/>
+            {% for time in row.samples %}
+            <circle cx="{{ (300*time/limit) | round(2) }}" cy="{{ (4+(loop.index0 % 5)*5.6) | round(1) }}" r="3.3">
+                <title>Run {{ loop.index }} · {{ time }} ms</title>
+            </circle>
+            {% endfor %}
+            <path d="M{{ (300*row.median/limit) | round(2) }} 0v31" stroke="currentColor" stroke-width="2.5"/>
+        </svg>
+        <span>{{ row.median | round(1) }}</span>
+        <span>{{ row.p95 | round(1) }}</span>
+    </div>
+    {% endfor %}
+    <div class="bench-row bench-axis" aria-hidden="true"><span></span><div><span>0</span><span>{{ limit/2 }}</span><span>{{ limit }}</span></div></div>
+</figure>

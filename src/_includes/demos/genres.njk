@@ -1,0 +1,15 @@
+<figure class="demo demo--genres" id="demo" aria-label="Test set predictions by true genre" data-matrices="{{ genres.models | dump | escape }}" hidden>
+    <div class="genre-select">
+        <label>Model<select>
+            {% for name, matrix in genres.models %}<option>{{ name }}</option>{% endfor %}
+        </select></label>
+        <label>Tagged genre<select>
+            {% for name in genres.labels %}<option{% if name == 'R&B' %} selected{% endif %}>{{ name | escape }}</option>{% endfor %}
+        </select></label>
+    </div>
+    <div class="genre-flow" aria-live="polite">
+        <div class="genre-truth"></div>
+        <svg aria-hidden="true" viewBox="0 0 240 180" preserveAspectRatio="none"></svg>
+        <div class="genre-guesses"></div>
+    </div>
+</figure>

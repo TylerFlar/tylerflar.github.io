@@ -2,6 +2,13 @@
 title: "Conditioned Music Generation"
 summary: "Filling in missing bars of a piano piece with a Transformer, the half of a four-person music-generation project that a partner and I took on."
 image: /assets/images/projects/music-generation/cover.png
+hideCover: true
+demo:
+    fallback: /assets/images/projects/music-generation/cover.png
+    id: "music"
+    graphic: "A moving playhead crosses a piano roll. Gold notes fill the missing bars between two fragments of the input."
+    group: "Choose the middle four bars"
+    choices: ["Model repair","Leave a gap","Original"]
 date: 2026-06-05
 cv: project/music-generation
 category: class
@@ -15,7 +22,7 @@ This was the final project for CSE 253 (Machine Learning for Music). It was open
 
 A missing bar has lots of valid fillings, so I didn't score repairs against the original notes. I scored how well they fit the music around them.
 
-![A corrupted clip with deleted bars, the model's repair, and the hidden original, shown as piano rolls around the gap.](/assets/images/projects/music-generation/cover.png)
+<!-- demo -->
 
 - **Data.** I built a piano-only corpus from MAESTRO, POP909 and GiantMIDI-Piano and turned each clip into per-frame piano-roll features: note activity, onset, hold, velocity, and beat and bar position.
 - **Corruption.** I deleted 2 to 6 whole bars at a time, so the model had to write a phrase and couldn't get by copying the texture next to the gap.

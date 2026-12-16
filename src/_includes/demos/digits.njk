@@ -1,0 +1,22 @@
+<figure class="demo demo--digits" id="digits" aria-label="Interactive binary digit classifier"
+        data-src="{{ '/assets/demos/digits.bin' | versioned }}" data-network="{{ '/assets/js/demos/network.js' | versioned }}">
+    <div class="digit-panel">
+        <div>
+            <canvas width="280" height="280" tabindex="0" aria-label="Editable digit on a 28 by 28 grid. Draw with a pointer, or use the arrow keys and press Space for ink, Backspace to erase."></canvas>
+        </div>
+        <div>
+            <output aria-live="polite"></output>
+            <div class="digit-scores" aria-label="Ten raw output scores">
+                {% for digit in range(0,10) %}
+                <div class="digit-score"><span>{{ digit }}</span><div><i></i></div><span></span></div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="demo-modes">
+        <button type="button">Next digit</button>
+        <button type="button">Next miss</button>
+        <button type="button">Draw a digit</button>
+    </div>
+</figure>
+<script defer src="{{ '/assets/js/demos/digits.js' | versioned }}"></script>

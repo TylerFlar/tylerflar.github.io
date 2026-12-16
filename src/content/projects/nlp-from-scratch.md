@@ -2,6 +2,11 @@
 title: "NLP from Scratch"
 summary: "A tokenizer and a transformer written by hand, then beam search and retrieval on pretrained models, for CSE 256."
 image: /assets/images/projects/nlp-from-scratch/capture.png
+hideCover: true
+demo:
+    id: beam
+    style: true
+    static: true
 date: 2026-03-13
 cv: project/nlp
 category: class
@@ -56,5 +61,9 @@ class MultiHeadAttention(nn.Module):
 ## Decoding and retrieval
 
 The third assignment moved to pretrained models. I wrote beam search for GPT-2 on [Hugging Face Transformers](https://huggingface.co/docs/transformers) and tried score processors such as a repetition penalty and length normalization.
+
+GPT-2 got stuck repeating "playing with a stick" on one prompt. I ran the same prompt for 40 tokens with and without two rules for blocking repeats.
+
+<!-- demo -->
 
 Then I built the retriever for a retrieval-augmented generation pipeline in LangChain. Meeting transcripts from [QMSum](https://github.com/Yale-LILY/QMSum) go into a FAISS index as sentence-transformer embeddings, and a question about a meeting pulls back the passages that answer it.

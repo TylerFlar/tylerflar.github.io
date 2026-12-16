@@ -2,6 +2,11 @@
 title: "This Website and CV"
 summary: "My site, my CV and my LinkedIn and GitHub text, all built from one YAML file, with checks that keep them saying the same thing."
 image: /assets/images/projects/personal-website/cover.png
+hideCover: true
+demo:
+    id: limits
+    style: true
+    static: true
 date: 2025-12-02
 cv: project/personal-website
 category: software
@@ -35,6 +40,10 @@ The build catches mistakes like these.
 - the committed LaTeX no longer matches the YAML
 
 It also budgets how many of an entry's bullets the CV and each resume print, against my career: an entry earns a bullet for each doubling of its share of the career, and once it ends, it loses one for each quarter of the career that's passed since. The YAML keeps every bullet, so an entry whose budget runs out stays in the record. When that happens, I stop listing the project here. Its original address still works so links in older resumes keep working.
+
+I use the same calculation to look ahead. Here's how many bullets I'd have room for if I left these entries alone for three years.
+
+<!-- demo -->
 
 A voice lint holds every bullet, profile line and project page, this one included, to how I write. It catches the words and dashes that make text read as generated. It can't make a sentence sound like me, so I still edit by hand.
 

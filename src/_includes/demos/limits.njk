@@ -1,0 +1,16 @@
+<figure class="demo demo--limits" id="demo">
+    <table aria-label="Bullet limits computed by the CV build">
+        <thead>
+            <tr><th scope="col">Entry</th><th scope="col">Now</th><th scope="col">+1 yr</th><th scope="col">+2 yr</th><th scope="col">+3 yr</th></tr>
+        </thead>
+        <tbody>
+        {% for row in bulletLimits %}
+            <tr><th scope="row">{{ row.name | escape }}</th>
+            {% for n in row.counts %}
+                <td style="--count:{{ n }}">{{ n }}</td>
+            {% endfor %}
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</figure>

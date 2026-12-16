@@ -1,26 +1,11 @@
 "use strict";
 
-const { test, expect } = require("@playwright/test");
+const { test, expect, root } = require("./preview");
 const fs = require("node:fs");
 const path = require("node:path");
-const root = path.resolve(__dirname, "../../docs");
-const { projects } = require("../../src/_data/resume");
+const { projects } = require("../../_resumes/_lib/render-web").render();
 const listed = Object.values(projects.byRef).filter((page) => !page.archived);
 const unlisted = Object.values(projects.byRef).filter((page) => page.archived);
-
-test.beforeEach(async ({ page }) => {
-    // Test the production files without hitting remote services or a dev server.
-    await page.route("**/*", async (route) => {
-        const url = new URL(route.request().url());
-        if (url.origin !== "http://portfolio.test") return route.abort();
-        const file = path.join(
-            root,
-            url.pathname + (url.pathname.endsWith("/") ? "index.html" : "")
-        );
-        if (!fs.existsSync(file)) return route.fulfill({ status: 404, body: "Missing file" });
-        await route.fulfill({ path: file });
-    });
-});
 
 test("homepage, featured cards, metadata and local CV", async ({ page }, info) => {
     await page.goto("/");
@@ -76,6 +61,7 @@ test("topic buttons filter projects, keep a shareable URL and reset with All", a
     const filters = page.getByRole("group", { name: "Filter projects by topic" });
     const cards = page.locator(".card:visible");
     await expect(filters.getByRole("button")).toHaveText(["All", ...projects.topics]);
+    await expect(filters.getByRole("button").nth(1)).toHaveText("Robotics");
     await expect(page.locator("select,input[type=search],#group-archive")).toHaveCount(0);
     await expect(cards).toHaveCount(listed.length);
     await page.screenshot({ path: info.outputPath("explorer.png") });
@@ -188,6 +174,17 @@ test("phone layouts fit across the site", async ({ page }, info) => {
 
 test.describe("without scripting", () => {
     test.use({ javaScriptEnabled: false });
+    test("exploration videos and the published run stay available", async ({ page }) => {
+        await page.goto("/projects/endoscopic-navigation/");
+        await expect(page.locator("#explore .explore-replay")).toBeHidden();
+        await expect(page.locator("#demo video[controls]")).toHaveCount(1);
+        await expect(page.locator("#explore video[controls]")).toHaveCount(1);
+        await expect(page.locator("#cloud")).toBeHidden();
+        await expect(page.getByText(/Starting the cut just one frame later/)).toBeVisible();
+        await page.goto("/projects/jackdaw/");
+        await expect(page.locator("#demo")).toBeHidden();
+        await expect(page.getByRole("link", { name: "full Arena replay" })).toBeVisible();
+    });
     test("only listed projects appear without JavaScript", async ({ page }) => {
         await page.goto("/projects/");
         await expect(page.locator("#explorer")).toBeHidden();

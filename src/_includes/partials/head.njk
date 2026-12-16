@@ -79,6 +79,20 @@
 
 {# Main stylesheet, which carries the syntax-highlighting colors too #}
 <link rel="stylesheet" href="{{ '/assets/css/main.css' | versioned }}">
+{% if demo %}
+<link rel="stylesheet" href="{{ '/assets/css/demos.css' | versioned }}">
+{% if demo.style %}<link rel="stylesheet" href="{{ ('/assets/css/' + demo.id + '.css') | versioned }}">{% endif %}
+{% if demo.video or (demo.graphic and demo.id != "music") or demo.id in ["arena","decide","flight","relay","words"] %}
+<script defer src="{{ '/assets/js/motion.js' | versioned }}"></script>
+{% endif %}
+{% if demo.video %}<script defer src="{{ '/assets/js/video.js' | versioned }}"></script>{% endif %}
+{% if demo.graphic %}
+<script defer src="{{ '/assets/js/plot.js' | versioned }}"></script>
+{% endif %}
+{% if not demo.static %}
+<script defer src="{{ ('/assets/js/demos/' + demo.id + '.js') | versioned }}"></script>
+{% endif %}
+{% endif %}
 
 {# Structured data #}
 {% include "partials/json-ld.njk" %}

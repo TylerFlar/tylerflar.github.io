@@ -1,0 +1,11 @@
+<figure class="demo demo--memory" id="demo" aria-label="Tasque briefing with a 300-character limit" hidden>
+    <label>Task<input type="text" value="track wildlife with a drone" maxlength="100" autocomplete="off"></label>
+    <button type="button" class="sample-next">Next task</button>
+    <div class="memory-selection" aria-live="polite">
+    {% for ref, note in resume.projects.byRef %}
+        {% if not note.archived %}
+        <div hidden><a href="{{ note.href | escape }}">{{ note.title | escape }}</a><span>{{ note.summary | escape }}</span></div>
+        {% endif %}
+    {% endfor %}
+    </div>
+</figure>

@@ -1,18 +1,21 @@
 ---
 title: "Radio Telemetry Tracker"
-summary: "Finding radio-tagged wildlife from a drone instead of on foot, for the San Diego Zoo Wildlife Alliance."
+summary: "I built the drone software and ground station for a wildlife tracker. In field trials, about 4 hours of tracking on foot became one 20-minute flight."
 image: /assets/images/projects/radio-telemetry-tracker/cover.jpg
 date: 2025-10-13
 cv: role/e4e/rtt
 category: research
 topics: [Robotics, Systems]
 role: "Led the project at Engineers for Exploration, and built its field software, radio link and ground station"
+demo:
+    id: flight
+    style: true
 links:
     - { label: Field software, href: "https://github.com/UCSD-E4E/radio-telemetry-tracker-drone-fds" }
     - { label: Ground station, href: "https://github.com/UCSD-E4E/radio-telemetry-tracker-drone-gcs" }
 ---
 
-Radio Telemetry Tracker (RTT) is a long-running [Engineers for Exploration](https://e4e.ucsd.edu/) project that helps field researchers, mainly at the [San Diego Zoo Wildlife Alliance](https://sandiegozoowildlifealliance.org/), find small animals that carry radio tags.
+I led Radio Telemetry Tracker (RTT) at [Engineers for Exploration](https://e4e.ucsd.edu/). In field trials with the [San Diego Zoo Wildlife Alliance](https://sandiegozoowildlifealliance.org/), we found radio-tagged animals in one 20-minute drone flight. The same search on foot took about 4 hours.
 
 The usual way is to walk transects with a directional antenna and a handheld receiver, listen for the tag's beeps, and triangulate by hand. It works, but it's slow and tiring, and it gets worse with every extra animal you're tracking.
 
@@ -20,7 +23,7 @@ The usual way is to walk transects with a directional antenna and a handheld rec
 
 RTT puts the antenna and a software-defined radio (SDR) on a drone. The drone flies a search pattern, software on board picks out the tag pings and estimates where each animal is, and the results stream to a ground station.
 
-> I led RTT for a little over a year, after reviving it from a dormant state. This page covers the whole system. The parts I built are the new payload hardware, the field-device software, the drone-to-ground link and the ground station. The DSP library, the drone casing and the tower power work were other students' and staff's, and I say so where they come up.
+I brought the project back after it went dormant and led it for a little over a year. I built the new payload hardware, the field software, the drone-to-ground link and the ground station. Other students and staff built the signal processing library, the drone casing and the tower power system.
 
 ## How the system fits together
 
@@ -122,17 +125,25 @@ class RadioCodec:
         return data_without_checksum + checksum_val.to_bytes(CHECKSUM_SIZE, "big")
 ```
 
-The transport keeps a queue of packets waiting for an ack and resends them on a timeout, up to a retry limit. The package also has serial and simulated-TCP radio interfaces, so the whole stack runs with no hardware attached.
+The transport keeps a queue of packets waiting for an ack and resends them on a timeout, up to a retry limit.
+
+## Testing without a flight
+
+I could run the whole stack on a laptop. The same code that talks to the radio over a serial port can talk to a simulated radio over TCP.
+
+The ground station ships with a simulated drone. It flies back and forth in a lawnmower pattern, places a tag at a random location for each frequency and generates noisy pings as it passes. It waits for acknowledgments just like the field software. That let me test the path from starting a search to seeing a position estimate on the map.
 
 ## Ground station
 
-![Ground station UI](/assets/images/projects/radio-telemetry-tracker/gcs-ui.jpg)
-
 The ground station had to work with no internet, show a map with the drone's track, pings and estimates, and be easy to install. ArcGIS and QGIS were too heavy to package and ship, so I built a PyQt6 desktop app around a React and Leaflet map. Map tiles are cached in SQLite, and in offline mode it never touches the network. A release workflow on Ubuntu and Windows builds one installable Python wheel with the map inside.
+
+Each tag has its own frequency. In this simulated flight, the circles mark where the drone heard a ping. The pins show where the ground station thinks the two tags are.
+
+<!-- demo -->
 
 ## Results
 
-In field trials with the San Diego Zoo Wildlife Alliance, a tracking session that took about 4 hours on foot became a single 20-minute flight, with location estimates around 1 m in good conditions. It tracked small reptiles and mammals across rough terrain in several trials.
+We tracked small reptiles and mammals across rough terrain in several trials. In good conditions, the location error was about a meter.
 
 ## Next: towers and TDOA
 

@@ -1,0 +1,33 @@
+.demo--tools select {
+    width: 100%;
+    font:
+        0.94em ui-monospace,
+        monospace;
+    margin-block: 0.8rem 0.45rem;
+}
+.demo--tools label {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-block: 0.8rem;
+}
+.demo--tools label select {
+    min-width: 0;
+    margin: 0;
+    flex: 1;
+}
+.tool-description,
+.tool-argument {
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+.tool-argument {
+    border-inline-start: 3px solid var(--accent);
+    padding-inline-start: 0.85rem;
+}
+.tool-argument strong {
+    margin-right: 0.35rem;
+}
+.tool-argument div {
+    color: var(--muted);
+}

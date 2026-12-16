@@ -1,0 +1,74 @@
+.project .demo--digits {
+    width: min(100%, 28rem);
+}
+.digit-panel {
+    display: grid;
+    grid-template-columns: 46% 1fr;
+    align-items: center;
+    gap: 5%;
+}
+.digit-panel canvas {
+    cursor: crosshair;
+    background: #111e26;
+    touch-action: none;
+}
+.digit-panel output {
+    display: block;
+    text-align: center;
+    font-weight: 600;
+}
+.digit-scores {
+    margin-top: 0.5rem;
+}
+.digit-score {
+    display: grid;
+    grid-template-columns: 1rem 1fr 1.65rem;
+    gap: 0.3rem;
+    align-items: center;
+    font-size: 0.83rem;
+    line-height: 1.55;
+    text-align: right;
+}
+.digit-score span:first-child {
+    text-align: left;
+}
+.digit-score div {
+    background: var(--border);
+    border-radius: 2px;
+    height: 0.48rem;
+    position: relative;
+}
+.digit-score i {
+    background: var(--muted);
+    position: absolute;
+    top: 0;
+    height: 100%;
+    border-radius: 2px;
+    opacity: 0.64;
+}
+.digit-score.best {
+    font-weight: bold;
+}
+.digit-score.best i {
+    background: var(--accent);
+    opacity: 1;
+}
+.digit-score div::after {
+    content: "";
+    width: 1px;
+    background: var(--text);
+    position: absolute;
+    top: -2px;
+    bottom: -2px;
+    left: 50%;
+    opacity: 0.5;
+}
+@media (max-width: 430px) {
+    .digit-score {
+        font-size: 0.74rem;
+        line-height: 1.34;
+    }
+    .digit-panel output {
+        font-size: 0.77rem;
+    }
+}

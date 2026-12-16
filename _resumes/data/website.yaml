@@ -1,7 +1,9 @@
 # The homepage follows the public CV except for the curated projects.
 # Each featured item names a published page by its cv reference, in display order.
-featuredProjects: [project/jackdaw, project/fpga-dsp, project/tasque]
-order: [Projects, Experience, Publications, Leadership, Education, Skills]
+featuredProjects: [role/e4e/rtt, role/arclab/endonav, project/jackdaw]
+# All stays first. New topics follow these in alphabetical order.
+topicOrder: [Robotics, Systems, Machine learning, AI agents, Algorithms, Web]
+order: [Projects, Publications, Experience, Education, Skills, Leadership]
 
 education:
   ucsd-ms: { school: UC San Diego }

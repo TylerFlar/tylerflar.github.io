@@ -1,0 +1,39 @@
+<figure class="demo demo--flight" id="demo" data-flight="{{ '/assets/demos/map/flight.json' | versioned }}"
+        aria-label="Ground station replay of two simulated radio tags">
+    <div class="gcs">
+        <div class="gcs-panel">
+            <div class="gcs-name">
+                <svg fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8 8a6 6 0 0 0 0 8M16 8a6 6 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg>
+                Radio Telemetry Tracker
+            </div>
+            <div class="gcs-title">Frequency layers</div>
+            <div class="gcs-layers">
+                {% for freq in [512,124] %}
+                <label data-band="{{ freq }}">
+                    <input type="checkbox" checked aria-label="Show {{ freq }} MHz">
+                    <span>{{ freq }} MHz</span>
+                    <span><span class="ping-count"></span> pings</span>
+                </label>
+                {% endfor %}
+            </div>
+            <div class="gcs-scale">Weak <span></span> Strong</div>
+        </div>
+        <div class="gcs-map">
+            <canvas width="900" height="660" tabindex="0" aria-label="Survey track, pings and tag estimates. Drag to pan, select a point for details or use the arrows and plus and minus keys."></canvas>
+            <div class="gcs-zoom">
+                <button type="button" aria-label="Zoom in">+</button>
+                <button type="button" aria-label="Zoom out">−</button>
+                <button type="button" aria-label="Fit flight to map">⌂</button>
+            </div>
+            <div class="gcs-pins"></div>
+            <span class="gcs-time"></span>
+            <button class="gcs-popup" type="button" title="Close" hidden></button>
+            <details class="gcs-credit">
+                <summary>© Esri</summary>
+                Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP and the GIS User Community.
+                <a href="/assets/demos/map/LICENSE.txt">GCS license</a>
+            </details>
+        </div>
+    </div>
+</figure>
+<noscript><img src="/assets/images/projects/radio-telemetry-tracker/gcs-ui.jpg" alt="Ground station with the pings and position estimates from two radio tags."></noscript>

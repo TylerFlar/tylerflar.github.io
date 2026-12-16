@@ -1,0 +1,12 @@
+.passage {
+    margin: 1rem auto;
+    font:
+        1.04rem/1.68 Georgia,
+        serif;
+    border-left: 0.2rem solid var(--border);
+    padding-left: 1rem;
+}
+.passage mark {
+    color: inherit;
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+}

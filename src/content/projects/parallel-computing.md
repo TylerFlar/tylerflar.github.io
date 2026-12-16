@@ -3,6 +3,9 @@ title: "Parallel Computing"
 summary: "Making matrix multiply fast on one CPU core and on a GPU, then spreading a wave simulation across hundreds of cores."
 image: /assets/images/projects/parallel-computing/dgemm-results.png
 coverFit: contain
+demo:
+    id: "wave"
+    graphic: "A pulse moves through four grid partitions. With boundary exchange disabled the neighboring partitions receive no wave."
 date: 2025-12-12
 cv: project/parallel-computing
 category: class
@@ -87,5 +90,7 @@ The grid is split into a 2D grid of MPI ranks, and each rank owns a rectangle pl
 2. applies the stencil to its interior, working on flat arrays so the loop vectorizes
 3. applies the absorbing boundary if it sits on the edge of the global grid
 4. now and then joins an `MPI_Reduce` so rank 0 can print the global maximum and energy
+
+<!-- demo -->
 
 Once the MPI version matched the single-process reference, we ran scaling studies on Expanse as Slurm batch jobs. With a near-square grid of ranks it scaled cleanly from one core to the hundreds the assignment asked for, and halo exchange stayed a small share of the run time.

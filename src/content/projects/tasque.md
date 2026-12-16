@@ -2,6 +2,10 @@
 title: "Tasque"
 summary: "My self-hosted platform ran 5,454 AI agent jobs. I built it by directing coding agents and tracked every tool call to see where the agents went wrong."
 image: /assets/images/projects/tasque/capture.png
+hideCover: true
+demo:
+    id: memory
+    style: true
 date: 2026-03-29
 cv: project/tasque
 category: software
@@ -20,6 +24,10 @@ It was also an experiment. I built it almost entirely by directing coding agents
 ![Tasque architecture: how a job came in, ran and reported back](/assets/images/projects/tasque/diagram.png)
 
 Every job was a row in one SQLite database, next to the schedules, workflow runs, notes and the files that jobs produced. A small daemon claimed the next job, gave the agent a short briefing (the task, what earlier jobs had found, the notes that applied), and started it with only the tools that job asked for. Work with several steps ran as a workflow that could fan out over a list and wait for my approval before doing anything that couldn't be undone. Every job and every tool call was traced with OpenTelemetry into a local Grafana dashboard.
+
+When a note was too long, Tasque kept the first section and looked for the task's words in the rest. I tried the same rule here with a 300-character limit and a note made from my project summaries. If nothing matches, the first section that fits wins.
+
+<!-- demo -->
 
 ## How it got built
 
@@ -50,7 +58,7 @@ The meal planner wasn't the only thing like that. My morning brief picked an out
 
 When you use AI for everything, it's also hard to go back, and I've fallen into that trap too. Before AI, I thought really hard about little things when I coded, because I knew exactly how everything worked, and being that close to the code made me notice more. Smaller features got tested more, too, since it was normal to run the code over and over after the smallest change. And because AI can do so much so quickly, going back sounds worse on paper. It reminds me of the SpongeBob episode where King Neptune makes a thousand Krabby Patties that look fine on the surface, and SpongeBob makes one really good one, even though it takes forever.
 
-<iframe class="video" src="https://www.youtube-nocookie.com/embed/eYeNKdJhk98" title="SpongeBob and King Neptune's cook-off, from Neptune's Spatula" loading="lazy" allow="encrypted-media; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+[Watch the cook-off on YouTube](https://www.youtube.com/watch?v=eYeNKdJhk98)
 
 I'll admit AI is probably hyped way more than it should be. There's a huge gap between how useful it actually is and what people say about it. A lot of people seem to think you can just make things with AI and don't need someone who knows what's going on, and I think that's a big part of why job security feels so scary right now. Saying how you used AI, and what you learned about its imperfections, is a lot better than using it blindly.
 

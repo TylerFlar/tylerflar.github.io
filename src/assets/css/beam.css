@@ -1,0 +1,21 @@
+.project .demo--beam {
+    margin-block: 1.45rem;
+}
+.beam-sample {
+    display: grid;
+    grid-template-columns: minmax(6rem, 23%) 1fr;
+    gap: 0.65rem;
+    line-height: 1.5;
+    padding: 0.64rem 0;
+    margin-top: 0.26rem;
+    border-top: 1px solid var(--border);
+}
+.beam-sample span {
+    color: var(--muted);
+    font-size: 0.94em;
+}
+.beam-sample mark {
+    background: color-mix(in srgb, #df9742 27%, transparent);
+    border-radius: 0.14em;
+    color: inherit;
+}

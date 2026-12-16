@@ -1,0 +1,50 @@
+.demo--tokens input {
+    border: 1px solid var(--border);
+    border-radius: 0.45rem;
+    padding: 0.65rem;
+    background: var(--card);
+    color: var(--text);
+    font: inherit;
+    font-size: 1rem;
+    width: 100%;
+}
+.tokens,
+.token-footer {
+    display: flex;
+    gap: 0.2rem;
+    flex-wrap: wrap;
+}
+.tokens {
+    margin: 0.65rem 0;
+    font:
+        0.975rem/1.4 ui-monospace,
+        monospace;
+}
+.tokens span {
+    display: grid;
+    justify-items: center;
+    gap: 0.25rem;
+    border-radius: 0.35rem;
+    padding: 0.25rem 0.36rem;
+    background: color-mix(in srgb, #dc963c 24%, var(--card));
+    white-space: pre;
+}
+.tokens span:nth-child(3n + 1) {
+    background: color-mix(in srgb, #4295bf 23%, var(--card));
+}
+.tokens span:nth-child(3n + 2) {
+    background: color-mix(in srgb, #3aaf86 22%, var(--card));
+}
+.tokens small {
+    font:
+        0.725rem/1.1 system-ui,
+        sans-serif;
+}
+.token-footer {
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+.token-count {
+    color: var(--muted);
+}

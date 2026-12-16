@@ -1,0 +1,46 @@
+.bench-row {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 7.3rem minmax(0, 1fr) 3.6rem 3rem;
+    gap: 0.4rem;
+    border-bottom: 1px solid var(--border);
+    padding: 0.22rem 0;
+}
+.bench-row svg {
+    display: block;
+    width: 100%;
+    height: 2.15rem;
+    overflow: visible;
+}
+.bench-row circle {
+    fill: var(--accent);
+    opacity: 0.74;
+}
+.bench-row circle:hover {
+    opacity: 1;
+}
+.bench-row > span:nth-child(n + 3) {
+    text-align: right;
+}
+.bench-head {
+    font-weight: 600;
+}
+.bench-head span:nth-child(2) {
+    text-align: center;
+}
+.bench-axis {
+    font-size: 0.75rem;
+    color: var(--muted);
+    border: 0;
+}
+.bench-axis div {
+    display: flex;
+    justify-content: space-between;
+}
+@media (max-width: 480px) {
+    .bench-row {
+        grid-template-columns: 5.55rem minmax(0, 1fr) 2.8rem 2.45rem;
+        gap: 0.27rem;
+        font-size: 0.7rem;
+    }
+}

@@ -1,0 +1,104 @@
+.project .demo--scope {
+    width: min(100%, 28rem);
+}
+:root:not(.js) .demo--scope video {
+    background: #111 url("../demos/scope-poster.webp") center / cover no-repeat;
+}
+:root:not(.js) .demo--explore video {
+    background: #111 url("../demos/explore-poster.webp") center / cover no-repeat;
+}
+.project .demo--cloud {
+    position: relative;
+    width: min(100%, 30rem);
+    background: radial-gradient(ellipse at bottom, #344452, #121c24 80%);
+    border-radius: 0.66rem;
+}
+.demo--cloud canvas {
+    cursor: grab;
+    touch-action: pan-y;
+}
+.demo--cloud canvas:active {
+    cursor: grabbing;
+}
+.project .demo--explore {
+    width: min(100%, 40rem);
+}
+.explore-labels {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    text-align: center;
+    color: var(--muted);
+    margin-bottom: 0.35rem;
+}
+.explore-time:not(:empty)::before {
+    content: " · ";
+}
+.explore-replay {
+    margin: 0.3rem auto 0;
+}
+.explore-row {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    align-items: center;
+}
+.explore-row strong {
+    color: var(--text);
+    padding-top: 0.75rem;
+}
+.explore-row + .explore-row {
+    border-top: 1px solid var(--border);
+}
+.explore-track {
+    position: relative;
+    height: 4.6rem;
+}
+.explore-track svg {
+    display: block;
+    width: 100%;
+    height: 3rem;
+    overflow: visible;
+}
+.explore-nodes > span {
+    position: absolute;
+    top: 2.15rem;
+    translate: -50% 0;
+    white-space: nowrap;
+    color: var(--muted);
+    text-align: center;
+}
+.explore-nodes > span::before {
+    content: "";
+    margin: 0 auto 0.34rem;
+    display: block;
+    width: 0.65rem;
+    height: 0.65rem;
+    background: var(--muted);
+    border-radius: 100%;
+    outline: 3px solid var(--bg);
+}
+.explore-nodes .current {
+    font-weight: 700;
+    color: var(--accent-text);
+}
+.explore-nodes .current::before {
+    background: var(--accent);
+    box-shadow: 0 0 0 5px var(--accent-soft);
+}
+@media (max-width: 480px) {
+    .explore-row {
+        grid-template-columns: 4.1rem 1fr;
+        font-size: 0.74rem;
+    }
+    .explore-labels {
+        font-size: 0.72rem;
+    }
+}
+@media (max-width: 355px) {
+    .explore-row {
+        grid-template-columns: 3rem 1fr;
+        font-size: 0.68rem;
+    }
+    .explore-labels {
+        font-size: 0.66rem;
+    }
+}

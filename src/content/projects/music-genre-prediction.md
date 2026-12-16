@@ -3,6 +3,10 @@ title: Music Genre Prediction
 summary: "My random forest picked the right genre for 37.3% of 2,975 songs across 19 genres using Spotify audio features."
 image: /assets/images/projects/music-genre-prediction/cover.png
 coverFit: contain
+hideCover: true
+demo:
+    id: genres
+    style: true
 date: 2024-12-02
 cv: project/music-genre
 category: class
@@ -24,6 +28,10 @@ We started with 15,150 classic hits. I removed 279 duplicate artist and track pa
 | XGBoost | 35.1% |
 | Tuned random forest | 37.3% |
 | Voting ensemble | 37.6% |
+
+The tuned forest got 1,110 of the 2,975 test tracks right. It had a hard time with R&B. Of the 153 tracks tagged R&B, it called 63 pop, 32 country and just 12 R&B.
+
+<!-- demo -->
 
 ## Which number I trust
 

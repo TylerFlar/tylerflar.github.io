@@ -14,7 +14,7 @@ function featuredRefs(spec, cv) {
     );
 }
 
-function portfolio(master, pages, featuredProjects, { today } = {}) {
+function portfolio(master, pages, featuredProjects, { today, topicOrder = [] } = {}) {
     const retired = new Set(
         budgetRows(master, { today })
             .filter((r) => !r.budget)
@@ -44,7 +44,12 @@ function portfolio(master, pages, featuredProjects, { today } = {}) {
     }
     return {
         byRef,
-        topics: [...topics].sort((a, b) => a.localeCompare(b, "en")),
+        topics: [
+            ...topicOrder.filter((topic) => topics.has(topic)),
+            ...[...topics]
+                .filter((topic) => !topicOrder.includes(topic))
+                .sort((a, b) => a.localeCompare(b, "en"))
+        ],
         featured: featuredProjects.filter((ref) => !byRef[ref].archived)
     };
 }

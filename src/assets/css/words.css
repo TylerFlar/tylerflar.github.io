@@ -1,0 +1,46 @@
+.project .word-scores {
+    display: table;
+    margin: 0;
+    font-size: inherit;
+    width: 100%;
+    table-layout: fixed;
+}
+.word-scores caption {
+    color: var(--muted);
+    padding-bottom: 0.65rem;
+    margin-inline: 2rem;
+}
+.demo--words .motion-toggle::before,
+.demo--words .motion-toggle::after {
+    bottom: auto;
+    top: 0.64rem;
+    translate: 50% -50%;
+    right: 1.1rem;
+}
+.word-scores th:first-child {
+    width: 22%;
+}
+.word-scores th:not(:first-child) {
+    width: 39%;
+}
+.word-scores td,
+.word-scores th {
+    white-space: normal;
+}
+.word-scores tbody tr:first-child th {
+    color: var(--accent-text);
+}
+.word-scores td::after {
+    content: "";
+    display: block;
+    margin-top: 0.25rem;
+    height: 0.24rem;
+    border-radius: 0.2rem;
+    background: linear-gradient(90deg, var(--accent) var(--score), var(--border) var(--score));
+}
+@media (max-width: 460px) {
+    .project .word-scores th,
+    .project .word-scores td {
+        padding: 0.45rem 0.25rem;
+    }
+}

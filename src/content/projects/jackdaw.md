@@ -3,11 +3,15 @@ title: "Jackdaw"
 summary: "I ported my Balatro simulator to Rust. It replayed 21.3 million moves from Jackdaw Arena and matched all 196,996 final states."
 image: /assets/images/projects/jackdaw/cover.png
 coverFit: contain
+hideCover: true
+demo:
+    id: arena
+    style: true
 date: 2026-03-15
 cv: project/jackdaw
 category: software
 topics: [Machine learning, Systems, Web]
-role: "Author and maintainer"
+role: "Author"
 links:
     - { label: Code, href: "https://github.com/TylerFlar/jackdaw-balatro" }
     - { label: Docs, href: "https://tylerflar.com/jackdaw-balatro/" }
@@ -17,9 +21,7 @@ links:
 
 I built **Jackdaw**, an open-source simulator for training reinforcement learning agents to play [Balatro](https://www.playbalatro.com/). I wrote it in Python in March 2026 and ported the engine to Rust in October. On one CPU core, the Gymnasium environment went from 5,400 to 180,000 steps per second.
 
-I maintain the simulator, now at [version 1.3.0](https://github.com/TylerFlar/jackdaw-balatro/releases/tag/v1.3.0). I closed its hosted benchmark, Jackdaw Arena, on December 13, 2026. You can [browse the final standings](https://arena.tylerflar.com/) and [download all 196,996 runs](https://github.com/TylerFlar/jackdaw-arena-archive/releases/tag/data).
-
-![Jackdaw](/assets/images/projects/jackdaw/cover.png)
+I wrapped up Jackdaw in December 2026 with [version 1.3.0](https://github.com/TylerFlar/jackdaw-balatro/releases/tag/v1.3.0). I closed the hosted benchmark on December 13. You can still [browse the final standings](https://arena.tylerflar.com/) and [download all 196,996 runs](https://github.com/TylerFlar/jackdaw-arena-archive/releases/tag/data).
 
 ## Why not drive the real game?
 
@@ -160,7 +162,11 @@ Each combination of deck and difficulty made up a track with its own leaderboard
 
 On the [final Red Deck, White Stake board](https://arena.tylerflar.com/?track=red-1), WalterSumbon's Zenith-2 won **494 of 500 runs**. Zenith-3 beat more blinds per run but won one fewer game. My PPO demo finished fifth with 4.47 blinds per run and no wins.
 
-![Final Red Deck, White Stake standings. Zenith-2 won 98.8% of runs, Zenith-3 won 98.6%, Zenith-1 won 83.6%, jim won 23.2% and my PPO demo won none.](/assets/images/projects/jackdaw/arena-leaderboard.png)
+On its best run, my agent kept a jack and two tens, then drew two more jacks and a pair of aces. It passed up the aces, played jacks full of tens and cleared the first blind with 360 points.
+
+<!-- demo -->
+
+The [full Arena replay](https://arena.tylerflar.com/episodes/7d50bbf5-9d42-4114-afa3-e30babf84e7d) uses LocalThunk’s original *Balatro* card art.
 
 ### How I checked a score
 
@@ -194,6 +200,6 @@ with gzip.open("tapes-ppo-demo.jsonl.gz", "rt", encoding="utf-8") as runs:
 print("All final states match.")
 ```
 
-## The simulator
+## What I left available
 
-Jackdaw is MIT-licensed. I publish [prebuilt wheels](https://github.com/TylerFlar/jackdaw-balatro/releases) for Linux, macOS and Windows and maintain the [Python docs](https://tylerflar.com/jackdaw-balatro/). I've reviewed and merged 26 pull requests from seven outside contributors, including both of Kenneth Adams's live-validation sweeps.
+I merged 26 pull requests from seven outside contributors, including both of Kenneth Adams's live-validation sweeps. I archived the simulator and Arena code after the final replay check. The MIT-licensed source, [prebuilt wheels](https://github.com/TylerFlar/jackdaw-balatro/releases) for Linux, macOS and Windows, and [Python docs](https://tylerflar.com/jackdaw-balatro/) are still available. The [Arena archive](https://github.com/TylerFlar/jackdaw-arena-archive) stays open to serve the standings and replay files.

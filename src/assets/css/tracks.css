@@ -1,0 +1,86 @@
+.project .demo--tracks {
+    width: min(100%, 32rem);
+}
+:root:not(.js) .demo--tracks video {
+    background: #111 url("../demos/spot-poster.webp") center / cover no-repeat;
+}
+.spot-labels,
+.mixture-labels {
+    display: flex;
+    color: var(--muted);
+    justify-content: space-between;
+}
+.spot-labels {
+    justify-content: space-around;
+    margin-bottom: 0.35rem;
+}
+.project .demo--mixture {
+    width: min(100%, 30rem);
+    container-type: inline-size;
+}
+.mixture-inspect {
+    display: grid;
+    grid-template-columns: 36% minmax(0, 1fr);
+    align-items: center;
+    gap: 5%;
+}
+.mixture-inspect canvas {
+    border: 1px solid var(--border);
+    background: #111;
+    image-rendering: pixelated;
+}
+.mixture-mask {
+    position: relative;
+}
+.mixture-mode {
+    position: absolute;
+    left: 0.4rem;
+    top: 0.4rem;
+    padding: 0.18rem 0.32rem;
+    color: white;
+    background: #13242ce6;
+    border-radius: 0.27rem;
+    font-weight: 600;
+    font-size: 0.92em;
+    pointer-events: none;
+}
+.mixture-counts button,
+.mixture-counts button:hover {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    justify-content: space-between;
+    gap: 0.15rem;
+    padding: 0.15rem 0;
+    color: var(--muted);
+    background: transparent;
+    min-height: 1.65rem;
+    border: 0;
+}
+.mixture-counts button[aria-pressed="true"] {
+    color: var(--accent-text);
+    font-weight: 700;
+    background: transparent;
+}
+.mixture-counts button:hover span:first-child {
+    text-decoration: underline;
+}
+.mixture-inspect svg {
+    display: block;
+    width: 100%;
+    margin-top: 0.35rem;
+}
+.mixture-labels {
+    font-size: 0.85em;
+}
+@container (max-width:385px) {
+    .mixture-inspect {
+        font-size: 0.72rem;
+        gap: 3%;
+    }
+}
+@container (max-width:315px) {
+    .mixture-counts button {
+        flex-wrap: wrap;
+    }
+}

@@ -1,0 +1,9 @@
+<figure class="demo demo--beam" id="demo" aria-label="Recorded GPT-2 outputs from the decoding assignment">
+    <strong>{{ decoding.prompt | escape }}</strong>
+    {% for label in ["No rule", "Block repeated triples", "Block repeated tokens"] %}
+    <div class="beam-sample">
+        <span>{{ label }}</span>
+        <div>{{ decoding.samples[loop.index0] | trim | truncate(123, false, "…") | escape | replace("playing with a stick", "<mark>playing with a stick</mark>") | safe }}</div>
+    </div>
+    {% endfor %}
+</figure>

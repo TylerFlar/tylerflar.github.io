@@ -2,6 +2,12 @@
 title: "FPGA Signal Processing"
 summary: "Our FPGA digit classifier went from 6,885 to 51 cycles per image. In simulation, all 21,200 values matched the Python reference."
 image: /assets/images/projects/fpga-dsp/capture.png
+hideCover: true
+demo:
+    id: "cordic"
+    panels: [digits]
+    style: true
+    graphic: "A vector turns toward the horizontal axis. Each successively smaller rotation refines the angle estimate."
 date: 2026-12-07
 cv: project/fpga-dsp
 category: class
@@ -24,6 +30,8 @@ That costs area: 8,703 flip-flops and 4,248 LUTs, against the starting version's
 ## A CORDIC
 
 The second project, with a partner, converts Cartesian coordinates to polar with CORDIC, which turns a vector toward the x-axis by a fixed set of angles and adds up how far it turned. I wrote the floating-point version and three fixed-point ones, and my partner synthesized the lookup-table version, which is the course's starter code, built the demo on the PYNQ-Z2 board and turned in our report.
+
+<!-- demo -->
 
 - **Floating point.** 110 cycles at 10 rotations and 210 at 20, on 10 DSPs. By 12 rotations the radius is as accurate as a float allows (RMSE 6.5e-8, and 1.3e-7 from 14 on), and our report settled on 14.
 - **Fixed point.** One `ap_fixed` type for every variable. At 16 bits the angle's RMSE is 5.29e-4, in 51 cycles on 3 DSPs. Our report works out how many integer bits each variable needs from the range it takes, though the code gives every variable 3.
@@ -52,6 +60,8 @@ The diagram below is the block design of the demo overlay committed to the repo,
 The last project, with the same partner, is a binary neural network that classifies handwritten digits from MNIST. Its weights and activations are only -1 or 1, stored as single bits, so a multiply becomes an XNOR and a sum becomes a count of the bits that are set. Each neuron's output is 2 × popcount(XNOR(x, w)) − N, computed 16 bits at a time. The network takes the image's 784 pixels as bits through layers of 128, 64 and 10 neurons. The code is mine.
 
 The network starts as a model in Python. I wrote the part that exports the testbench's data from it: it runs the first 100 test images through the model and writes a header with the packed weights, the images and every layer's output for them. The testbench checks each layer on its own, fed the previous layer's expected output, so a mismatch points at the layer that caused it. Then it runs the whole network on all 100 images. C simulation and C/RTL cosimulation both pass with 0 of 21,200 values different, and 89 of the 100 images classified right, the same as the Python model.
+
+<!-- digits -->
 
 Here the cycles come from C/RTL cosimulation, which runs the generated circuit on the 100 images, and the LUTs, flip-flops and block RAM from Vivado's synthesis of it.
 

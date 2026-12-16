@@ -1,0 +1,42 @@
+.project .demo--memory {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.4rem;
+    align-items: center;
+}
+.demo--memory label {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+.memory-selection {
+    grid-column: 1/-1;
+}
+@media (max-width: 460px) {
+    .project .demo--memory {
+        display: block;
+    }
+    .demo--memory .sample-next {
+        margin: 0.35rem 0 0;
+    }
+}
+.demo--memory input {
+    min-width: 0;
+    flex: 1;
+    color: var(--text);
+    background: var(--card);
+    font: inherit;
+    border: 1px solid var(--border);
+    border-radius: 0.4rem;
+    padding: 0.5rem;
+}
+.memory-selection {
+    line-height: 1.55;
+    border-left: 0.2rem solid var(--accent);
+    margin-top: 0.9rem;
+    padding-inline-start: 1rem;
+}
+.memory-selection a {
+    display: block;
+    font-weight: 600;
+}

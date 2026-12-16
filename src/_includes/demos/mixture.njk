@@ -1,0 +1,22 @@
+<figure class="demo demo--mixture" id="mixture" aria-label="Foreground pixels in the AGMM warm-up test"
+        data-counts="{{ '/assets/demos/foreground.json' | versioned }}" data-masks="{{ '/assets/demos/foreground.bits' | versioned }}">
+    <div class="mixture-inspect">
+        <div class="mixture-mask">
+            <canvas width="300" height="338" role="img" aria-label="Measured foreground mask"></canvas>
+            <span class="mixture-mode"></span>
+        </div>
+        <div>
+            <div class="mixture-counts" role="group" aria-label="Inspect the current frame">
+                <button type="button" value="5"><span>5 Gaussians</span> <span class="mixture-value"></span></button>
+                <button type="button" value="100"><span>100 Gaussians</span> <span class="mixture-value"></span></button>
+            </div>
+            <svg viewBox="0 0 300 108" aria-label="Percentage marked as foreground, over ten seconds. With 100 Gaussians every pixel stays white." role="img">
+                <path d="M6 6V102H294" fill="none" stroke="var(--border)" stroke-width="2"/>
+                <path class="mixture-curve" stroke="var(--accent)" stroke-width="3" fill="none"/>
+                <path class="mixture-curve" stroke="var(--muted)" stroke-width="3" stroke-dasharray="5 4" fill="none"/>
+                <path class="mixture-cursor" d="M0 0v108" stroke="currentColor" stroke-width="2"/>
+            </svg>
+            <div class="mixture-labels"><span>0 s</span><span class="mixture-frame"></span><span>10 s</span></div>
+        </div>
+    </div>
+</figure>

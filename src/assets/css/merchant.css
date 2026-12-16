@@ -1,0 +1,31 @@
+.project .demo--merchant {
+    width: min(100%, 27rem);
+}
+.demo--merchant label {
+    display: block;
+    color: var(--muted);
+}
+.demo--merchant input {
+    color: var(--text);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 0.4rem;
+    display: block;
+    font:
+        1em ui-monospace,
+        monospace;
+    width: 100%;
+    padding: 0.6rem;
+    margin: 0.25rem 0 0.6rem;
+}
+.demo--merchant output {
+    display: block;
+    text-align: center;
+    overflow-wrap: anywhere;
+    font-weight: 600;
+    margin: 1rem auto;
+}
+.demo--merchant .sample-next {
+    display: block;
+    margin: 0.25rem auto;
+}

@@ -2,6 +2,10 @@
 title: "Money Engine"
 summary: "A personal finance assistant: Claude kept my ledgers and told me what was due through an MCP server I built, and no run signed in, paid or moved money."
 image: /assets/images/projects/money-engine/capture.png
+hideCover: true
+demo:
+    id: merchant
+    style: true
 date: 2026-09-01
 cv: project/money-engine
 category: software
@@ -16,6 +20,10 @@ Money Engine was my personal finance assistant. From September to November 2026 
 It started inside [Tasque](/projects/tasque/), my agent platform, with ledgers that begin in September 2026. In October I moved it into its own Python package, with its own database and tool server.
 
 The server has 21 tools over a SQLite database, through SQLAlchemy, and 57 tests. Every tool answers in JSON.
+
+To spot repeat purchases, I had to match names that showed up differently on each statement. I dropped store numbers and state codes and kept the first three words. That lumps two branches in San Diego together, even if they're miles apart.
+
+<!-- demo -->
 
 ## The rules
 

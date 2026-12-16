@@ -621,7 +621,10 @@ test("a new spec starts within each entry's budget, from the CV's own picks", ()
     const text = scaffoldResume(master, "test", { budgets, publicCv });
     // The CV prints lead-zoo, so lead stays out, and the budget fills from
     // master.yaml's order after the CV's picks.
-    assert.match(text, /^\s+e4e: \[lead-zoo, rtt, baboons\.dataset\]/m);
+    assert.match(
+        text,
+        /^\s+e4e: \[lead-zoo, rtt\.modernized-matrice, rtt\.software-sim, rtt\.readme, rtt\.records, baboons\.dataset\]/m
+    );
     // Its menu names each other wording, and the bullets that can stand alone.
     assert.match(
         text,
@@ -640,7 +643,7 @@ test("a new spec starts within each entry's budget, from the CV's own picks", ()
             .flatMap((section) => section.entries || [])
             .filter((entry) => entry.id === "e4e")
             .map((entry) => [bulletIds(entry), entry.subprojects.map(bulletIds)]),
-        [[["lead-zoo"], [["modernized", "software", "readme", "records"], ["dataset"]]]]
+        [[["lead-zoo"], [["modernized-matrice", "software-sim", "readme", "records"], ["dataset"]]]]
     );
 });
 

@@ -1,0 +1,30 @@
+.project .demo--limits table {
+    display: table;
+    width: 100%;
+    margin: 0;
+    font-size: inherit;
+}
+.project .demo--limits th,
+.project .demo--limits td {
+    padding: 0.52rem 0.25rem;
+    white-space: normal;
+}
+.project .demo--limits tr > :not(:first-child) {
+    width: 13%;
+    text-align: center;
+    white-space: nowrap;
+}
+.demo--limits td::after {
+    content: "";
+    display: block;
+    margin: 0.22rem auto 0;
+    width: calc(var(--count) * 0.48rem);
+    height: 0.34rem;
+    background: radial-gradient(circle closest-side, var(--accent) 95%, transparent) left center /
+        0.48rem 0.34rem;
+}
+@media (max-width: 475px) {
+    .project .demo--limits table {
+        font-size: 0.74rem;
+    }
+}

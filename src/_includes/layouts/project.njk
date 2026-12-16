@@ -10,12 +10,19 @@ layout: layouts/base.njk
         <p class="project-links">{% for link in links %}{% if not loop.first %} · {% endif %}<a href="{{ link.href }}">{{ link.label }}</a>{% endfor %}</p>
         {% endif %}
     </header>
-    {# The cover its card shows, so no page opens without a picture. A write-up
-       that already places the cover itself keeps it where it put it. `imageAlt`
-       in the front matter describes a cover that says something the text
-       doesn't; without it the cover is decoration. #}
-    {% if image and image not in content %}
+    {# A card may show a still from an example further down the page.
+       In that case we don't repeat the image above the introduction. #}
+    {% if image and image not in content and not hideCover %}
     <img class="project-cover" src="{{ image }}" alt="{{ imageAlt or '' }}" loading="eager" fetchpriority="high">
     {% endif %}
-    {{ content | safe }}
+    {% set article = content %}
+    {% if demo %}
+        {% set example %}{% include "partials/demo.njk" %}{% endset %}
+        {% set article = article | replace("<!-- demo -->", example) %}
+        {% for panel in demo.panels %}
+            {% set example %}{% include "demos/" + panel + ".njk" %}{% endset %}
+            {% set article = article | replace("<!-- " + panel + " -->", example) %}
+        {% endfor %}
+    {% endif %}
+    {{ article | safe }}
 </article>

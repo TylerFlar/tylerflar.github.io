@@ -2,6 +2,11 @@
 title: "Baboons on the Move"
 summary: "Detecting and tracking baboons in drone footage so researchers can study how a troop moves."
 image: /assets/images/projects/baboons-on-the-move/cover.jpg
+demo:
+    id: tracks
+    panels: [mixture]
+    video: true
+    style: true
 date: 2024-12-12
 cv: role/e4e/baboons
 category: research
@@ -36,6 +41,8 @@ The algorithm, **Spot**, was the master's student's thesis work. The thesis is [
 
 Spot targets the hard case: small, low-contrast animals (sometimes about 30×30 px) filmed from a moving camera. It aligns past frames to the current one to cancel out camera motion, pulls out motion to find candidate regions, and links regions over time with a particle-filter-style tracker.
 
+<!-- demo -->
+
 ## Baselines I reimplemented
 
 To evaluate Spot we needed strong baselines. Several methods did well on VISO, including ClusterNet, D&T, AGMM and MMB. AGMM and MMB had no usable public code, so I reimplemented them from their papers.
@@ -44,7 +51,13 @@ To evaluate Spot we needed strong baselines. Several methods did well on VISO, i
 
 AGMM models each pixel's background with an adaptive mixture of Gaussians. I wrote it in C++ with OpenCV and split it into three classes that match the method: a video-level `AGMM` that updates each frame and produces masks, a per-pixel `Mixture` with the update and replacement rules, and a `Gaussian` that holds a mean, variance and weight. That split made per-pixel behavior easier to debug and the per-pixel loops easy to parallelize, with an optional OpenMP build.
 
-Each frame produces an object mask, an optional shadow mask, and a final mask (object minus shadow):
+I reran the C++ pixel model on the left half of the compressed clip above with shadow removal off. At the default 100 Gaussians per pixel, the model marked all 101,400 pixels as foreground on every frame after initialization. With five Gaussians, the count dropped to 2,218 at frame 157 and reached 462 by the last frame.
+
+<!-- mixture -->
+
+The model starts with equal weights. A pixel stays in the foreground until one component reaches a weight of 0.24. With five components it starts at 0.20. With 100 it starts at 0.01. The white pixels show how fast the background model settles. Some of them are just moving edges of rocks.
+
+The full pipeline also has an optional shadow mask and a cleanup step.
 
 ```cpp
 this->backgroundModelMaintenance();

@@ -2,6 +2,11 @@
 title: "Active Perception for Geolocation"
 summary: "An AI agent that plays GeoGuessr by choosing where to look next in live Street View."
 image: /assets/images/projects/active-perception/cover.png
+hideCover: true
+demo:
+    id: decide
+    style: true
+    panels: [clermont]
 date: 2026-06-09
 cv: project/active-perception
 category: class
@@ -12,8 +17,6 @@ links:
 ---
 
 This was our final project for CSE 252D (Advanced Computer Vision). Models that geolocate a single image have to commit from one frame, but in hard street-level cases the useful clue is small, blocked or just out of view: a road sign down the street, a building around the corner. We asked whether a vision-language model that decides where to look next could beat a strong one-shot baseline under GeoGuessr rules: pixels only, with no search, no EXIF and no hidden coordinates.
-
-![A Street View frame after panning found direction signs ("Cournon", "La Pardieu") in Clermont-Ferrand. The black areas are masked UI.](/assets/images/projects/active-perception/cover.png)
 
 It did form better guesses, with country accuracy going from 57.1% to 85.7%. But a cautious commit rule kept it from cashing them in, and working out why became the most useful part of the project.
 
@@ -41,15 +44,13 @@ The biggest risk is a guess that rests on text Google draws onto the image (road
 
 The environment is a real Google Street View window in a Chromium browser driven by Playwright, not saved panoramas. Before every screenshot, black boxes cover Google's info panel, attribution, compass and zoom controls. The model gets heading, pitch and zoom, but never the URL, which holds the true coordinates. A sanitizer also drops any step that looks like an outside lookup.
 
-![A masked start frame in Bloemfontein. The black areas are the UI masks.](/assets/images/projects/active-perception/masked-frame.png)
-
 The Navigator acts through a small set of typed actions (`pan`, `zoom`, `move(linkIndex)`, `inspect(target, …)` and `look`) served as tools over the [Model Context Protocol](https://modelcontextprotocol.io/). The tool server is attached only to the Navigator's calls. The Geographer and Verifier run with no tool config at all, so "text-only" is enforced in code. Every move is logged with its reason.
 
 ## Scene memory without coordinates
 
 Coordinates are off limits, so the agent can't build a metric map. It keeps a topological graph instead. Moving to a new panorama adds a node and an edge for the move, and looking around in place adds frames (heading, pitch, zoom) to the current node. Evidence attaches to where it was seen. A simple coverage policy flags dead ends, finds nodes with unexplored branches, and lists the 45° headings not looked at yet.
 
-![The scene graph for one episode, built without coordinates](/assets/images/projects/active-perception/scene-graph.png)
+<!-- demo -->
 
 ## The commit rule
 
@@ -85,7 +86,9 @@ We scored two ways. **Best-attempt** scores the best guess whether or not the ru
 
 Points use a GeoGuessr-style decay, $S(d) = 5000\,e^{-d/2000}$ with distance $d$ in km.
 
-The loop made the difference twice. In **Bloemfontein**, the baseline guessed Windhoek, Namibia, 1,167 km off, from a generic dry-city look. The Navigator panned to a "Ramblers" sign that wasn't visible at the start and committed Bloemfontein at 1.64 km. In **Clermont-Ferrand** (the cover image), direction signs that only show up after panning pinned a city the baseline missed by 400 km.
+The loop made the difference twice. In **Bloemfontein**, the baseline guessed Windhoek, Namibia, 1,167 km off, from a generic dry-city look. The Navigator panned to a "Ramblers" sign that wasn't visible at the start and committed Bloemfontein at 1.64 km. In **Clermont-Ferrand**, panning brought two names into view, Cournon and La Pardieu. Those signs pinned a city the baseline missed by 400 km.
+
+<!-- clermont -->
 
 It hurt twice too. When the first frame already showed a readable street name, the extra looking led the reasoner to second-guess a correct read and drift away from it (Lawrence, KS to Dubuque; Adelaide to Sydney).
 

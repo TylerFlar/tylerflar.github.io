@@ -1,0 +1,45 @@
+.project .demo--relay {
+    max-width: 28rem;
+}
+.relay-preview {
+    background: #22272c;
+    color: #f3f5f8;
+    border-radius: 0.55rem;
+    padding: 1.1rem 1.35rem 0.9rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.65rem;
+    min-height: 14em;
+    font-family: system-ui, sans-serif;
+}
+.relay-preview > div:not(.relay-command) {
+    border-inline-start: 0.23rem solid #2ecc71;
+    padding: 0.35rem 0.7rem;
+    background: #2e3339;
+    border-radius: 0.18rem;
+    margin-right: 1.1rem;
+}
+.relay-preview div.relay-award {
+    border-color: #f1c40f;
+}
+.relay-preview div.relay-leave {
+    border-color: #95a5a6;
+}
+.relay-preview div.relay-list {
+    border-color: #3498db;
+}
+.relay-command {
+    font-family: ui-monospace, monospace;
+    color: #b5c9ff;
+}
+.relay-preview strong {
+    display: block;
+    margin-bottom: 0.22rem;
+}
+@media (max-width: 390px) {
+    .relay-preview {
+        padding: 0.9rem;
+        min-height: 15rem;
+    }
+}

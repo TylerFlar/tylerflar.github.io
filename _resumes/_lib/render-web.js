@@ -24,6 +24,7 @@ const TIMELINE_TYPES = {
 // kind of entry the web-only touches an entry may take.
 const WEBSITE_KEYS = {
     order: null,
+    topicOrder: null,
     featuredProjects: null,
     education: ["school"],
     experience: ["org"],
@@ -53,13 +54,17 @@ function validateWebsite(spec) {
             );
         }
         if (
-            key === "featuredProjects" &&
+            (key === "featuredProjects" || key === "topicOrder") &&
             (!Array.isArray(value) ||
                 !value.length ||
                 value.some((ref) => typeof ref !== "string" || !ref.trim()) ||
                 new Set(value).size !== value.length)
         ) {
-            fail("website.yaml featuredProjects: list each published cv reference once");
+            fail(
+                key === "topicOrder"
+                    ? "website.yaml topicOrder: list each topic once"
+                    : "website.yaml featuredProjects: list each published cv reference once"
+            );
         }
         const touches = WEBSITE_KEYS[key];
         if (!touches) continue;
@@ -134,7 +139,9 @@ function render() {
     const cv = resolvePublicCv(master);
     const spec = loadWebsite();
     const pages = loadProjectPages().filter((p) => !p.draft);
-    const projects = portfolio(master, pages, featuredRefs(spec, cv));
+    const projects = portfolio(master, pages, featuredRefs(spec, cv), {
+        topicOrder: spec.topicOrder
+    });
     const onCv = (kind) =>
         cv.sections
             .filter((section) => section.kind === kind)

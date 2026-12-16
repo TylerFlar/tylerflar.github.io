@@ -13,3 +13,16 @@ package-lock.json
 
 # Prettier has no Nunjucks parser
 *.njk
+
+# Machine-generated snapshots and minified browser modules. Rebuild them with
+# tools/demos instead of editing their serialized form.
+src/assets/demos/
+src/_data/benchmarks.json
+src/_data/decoding.json
+src/_data/deck.json
+src/_data/explore.json
+src/_data/genres.json
+src/_data/merges.json
+src/_data/music.json
+src/_data/paper.json
+src/_data/trace.json

@@ -1,0 +1,42 @@
+.genre-select {
+    display: flex;
+    justify-content: center;
+    gap: 0.65rem;
+}
+.genre-select label {
+    color: var(--muted);
+    min-width: 0;
+}
+.genre-select select {
+    display: block;
+    width: 100%;
+    margin-top: 0.2rem;
+}
+.genre-flow {
+    display: grid;
+    grid-template-columns: minmax(4.4rem, auto) 1fr minmax(6rem, auto);
+    gap: 0.6rem;
+    align-items: center;
+    margin: 0.85rem auto;
+}
+.genre-flow svg {
+    width: 100%;
+    height: 11.25rem;
+}
+.genre-truth {
+    text-align: right;
+}
+.genre-truth strong {
+    display: block;
+}
+.genre-guesses span {
+    height: 1.875rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+}
+.genre-match {
+    color: var(--accent-text);
+    font-weight: 700;
+}

@@ -1,0 +1,231 @@
+.project .demo--flight {
+    width: min(100%, 40rem);
+    container-type: inline-size;
+}
+.gcs {
+    display: grid;
+    grid-template-columns: 10rem minmax(0, 1fr);
+    color: #151e32;
+    color-scheme: light;
+    border: 1px solid #2c374933;
+    border-radius: 0.7rem;
+    overflow: hidden;
+    font:
+        0.75rem/1.35 system-ui,
+        sans-serif;
+    background: #f9fafc;
+}
+.gcs-panel {
+    padding: 0.9rem 0.76rem;
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 0 0.55rem #10172730;
+}
+.gcs-name,
+.gcs-scale,
+.gcs-layers label {
+    display: flex;
+    align-items: center;
+    gap: 0.32rem;
+}
+.gcs-name {
+    font-weight: 700;
+    font-size: 0.79rem;
+}
+.gcs-name svg {
+    width: 1.48rem;
+    flex: none;
+    color: #2175dc;
+}
+.gcs-title {
+    border-bottom: 2px solid #2373cd;
+    color: #235fa0;
+    font-weight: 600;
+    padding: 0.45rem 0;
+    margin-top: 0.5rem;
+}
+.gcs-layers label {
+    display: grid;
+    grid-template-columns: 1.1rem 1fr;
+    row-gap: 0.08rem;
+    margin-top: 1rem;
+    cursor: pointer;
+}
+.gcs-layers input {
+    accent-color: var(--band);
+    height: 1rem;
+    width: 1rem;
+    margin: 0;
+}
+.gcs-layers label > span:first-of-type {
+    font-weight: 700;
+}
+.gcs-layers label > span:last-of-type {
+    grid-column: 2;
+    color: #515f74;
+}
+.gcs-time {
+    position: absolute;
+    bottom: 0.4rem;
+    left: 0.4rem;
+    font:
+        600 0.74rem ui-monospace,
+        monospace;
+    color: #fff;
+    background: #142131cc;
+    border-radius: 0.23rem;
+    padding: 0.22rem 0.34rem;
+    pointer-events: none;
+}
+.gcs .motion-corner {
+    inset: 0 0.1rem auto auto;
+}
+.gcs .motion-corner:focus-visible {
+    outline-offset: -4px;
+}
+.gcs-map:not(:hover):not(:focus-within) .gcs-zoom {
+    opacity: 0;
+    pointer-events: none;
+}
+@media (hover: none) {
+    .gcs-map[data-running="true"] .motion-toggle:not(:focus-visible) {
+        opacity: 0.8;
+    }
+    .gcs .gcs-map .gcs-zoom {
+        opacity: 1;
+        pointer-events: auto;
+    }
+}
+.gcs-scale {
+    margin-top: 0.9rem;
+    font-size: 0.66rem;
+    color: #43536b;
+}
+.gcs-scale span {
+    height: 0.28rem;
+    border-radius: 1rem;
+    flex: 1;
+    background: linear-gradient(90deg, #0000ff, #00ffff, #00ee00, #ffff00, #ff0000);
+}
+.gcs-map {
+    position: relative;
+    overflow: hidden;
+    background: #96998a;
+    min-height: 21rem;
+}
+.gcs-map canvas {
+    position: absolute;
+    inset: 0;
+    border-radius: 0;
+    height: 100%;
+    cursor: grab;
+    touch-action: pan-y;
+}
+.gcs-map canvas:active {
+    cursor: grabbing;
+}
+.gcs-map canvas:focus-visible {
+    outline-offset: -4px;
+}
+.gcs-zoom {
+    position: absolute;
+    left: 0.45rem;
+    top: 0.45rem;
+    border-radius: 0.45rem;
+    overflow: hidden;
+    box-shadow: 0 1px 5px #0003;
+    z-index: 1;
+}
+.gcs .gcs-zoom button,
+.gcs button.gcs-popup {
+    color: #14223b;
+    border: 0;
+    background: #fffe;
+    font: inherit;
+}
+.gcs .gcs-zoom button {
+    width: 1.9rem;
+    min-height: 1.92rem;
+    font-size: 1.12rem;
+    padding: 0.1rem;
+    display: block;
+    border-radius: 0;
+    border-bottom: 1px solid #ccd1d9;
+}
+.gcs .gcs-zoom button:hover {
+    background: #e6efff;
+}
+.gcs .gcs-zoom button:disabled {
+    color: #85858b;
+    cursor: default;
+}
+.gcs button.gcs-pin {
+    background: transparent;
+    border: 0;
+    padding: 0.1rem;
+    width: 1.8rem;
+    position: absolute;
+    transform: translate(-50%, -95%);
+    filter: drop-shadow(0 2px 2px #19283466);
+}
+.gcs-pin svg {
+    display: block;
+    width: 100%;
+}
+.gcs button.gcs-popup {
+    position: absolute;
+    z-index: 2;
+    white-space: pre;
+    text-align: left;
+    padding: 0.52rem 0.72rem;
+    box-shadow: 0 1px 6px #102a4966;
+    line-height: 1.5;
+    border-radius: 0.4rem;
+}
+.gcs-credit {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    max-width: 14rem;
+    padding: 0.18rem 0.3rem;
+    background: #fffd;
+    font-size: 0.65rem;
+    border-top-left-radius: 0.4rem;
+}
+.gcs-credit a {
+    color: #15558d;
+}
+.gcs-credit summary {
+    cursor: pointer;
+}
+@container (max-width: 530px) {
+    .gcs {
+        display: flex;
+        flex-direction: column-reverse;
+    }
+    .gcs-map {
+        width: 100%;
+        min-height: 0;
+        aspect-ratio: 1.3;
+    }
+    .gcs-panel {
+        padding: 0.45rem 0.7rem;
+    }
+    .gcs-name,
+    .gcs-title {
+        display: none;
+    }
+    .gcs-layers {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.9rem;
+    }
+    .gcs-layers label {
+        flex: 1;
+        margin: 0;
+    }
+    .gcs-scale {
+        max-width: 12rem;
+        margin: 0.16rem auto 0;
+    }
+}

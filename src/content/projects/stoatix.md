@@ -2,6 +2,11 @@
 title: "Stoatix"
 summary: "A benchmarking CLI that runs suites from YAML, records every run, and fails CI when a change makes something slower."
 image: /assets/images/projects/stoatix/capture.png
+hideCover: true
+demo:
+    id: bench
+    style: true
+    static: true
 date: 2025-12-18
 cv: project/stoatix
 category: software
@@ -13,13 +18,15 @@ links:
 
 Stoatix is a command-line tool for benchmarking programs and catching performance regressions in CI. I wrote it in Python in December 2025.
 
-![Box plots from stoatix run examples/stoatix.yaml, 20 timed runs per case: cpu-loop takes about 68 ms at n = 1M and 105 ms at n = 2M; the four list-sort cases, on 10k and 50k items, take 31 to 47 ms](/assets/images/projects/stoatix/diagram.png)
-
 ## Running a suite
 
 A suite is a YAML file of commands to time. A matrix expands one case into many, say every input size times every thread count, and each case gets warmup runs, timed runs, retries, a timeout, and its own environment and working directory. The order of the cases can be shuffled with a fixed seed.
 
 Every attempt goes into a JSONL file, next to the session's metadata, the fully resolved config and the list of cases, so a run can be checked later. A summary gives each case its median, mean, 95th percentile and standard deviation, after optionally dropping outliers by the IQR rule, and writes a Markdown report.
+
+I ran the [example suite](https://github.com/TylerFlar/stoatix/blob/main/examples/stoatix.yaml) with two warmups and 20 timed runs per case. The dots include all 120 timings. The summary drops outliers using the IQR rule.
+
+<!-- demo -->
 
 ## Comparing runs
 

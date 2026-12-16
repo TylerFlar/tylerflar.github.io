@@ -1,0 +1,35 @@
+<figure class="demo demo--arena" id="demo" aria-label="PPO's best recorded Red Deck game"
+        data-engine="{{ '/assets/demos/arena-player.js' | versioned }}"
+        data-atlas="{{ '/assets/demos/table.png' | versioned }}"
+        data-tiles="{{ deck | dump | escape }}"
+        data-tape="{{ '/assets/demos/ppo.tape' | versioned }}">
+    <div class="arena-table">
+        <div class="arena-score">
+            <span class="arena-round"></span>
+            <span class="arena-blind"></span>
+            <strong class="arena-chips"></strong>
+            <span class="arena-money"></span>
+        </div>
+        <div class="arena-rack">
+            <div class="arena-limits">
+                <span>Hands <b></b></span><span>Discards <b></b></span>
+            </div>
+            <div class="arena-items" aria-label="Jokers and consumables"></div>
+            <div class="arena-stock" aria-label="Cards left in the deck">
+                <span class="arena-back"></span>
+                <b></b>
+            </div>
+        </div>
+        <div class="arena-stage">
+            <div class="arena-message"></div>
+            <div class="arena-play"></div>
+            <div class="arena-hand"></div>
+        </div>
+        <div class="arena-footer">
+            <span class="arena-action"></span>
+            <span class="arena-count"></span>
+            <span class="arena-inspect" hidden></span>
+        </div>
+        <input class="arena-scrub" type="range" min="0" step="1" aria-label="Action in the recorded game">
+    </div>
+</figure>

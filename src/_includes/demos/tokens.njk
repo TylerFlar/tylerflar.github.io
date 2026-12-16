@@ -1,0 +1,11 @@
+<figure class="demo demo--tokens" id="demo" data-merges="{{ merges | dump | escape }}" hidden>
+    <input type="text" aria-label="Text to tokenize" maxlength="100" spellcheck="false" autocomplete="off" value="To be, or not to be">
+    <output class="tokens" aria-label="Encoded text"></output>
+    <div class="token-footer">
+        <span class="token-count"></span>
+        <div role="group" aria-label="Tokenizer output">
+            <button type="button" aria-pressed="true">Tokens</button>
+            <button type="button" aria-pressed="false">Bytes</button>
+        </div>
+    </div>
+</figure>

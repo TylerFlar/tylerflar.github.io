@@ -1,0 +1,25 @@
+<figure class="demo demo--explore" id="explore" data-run="{{ explore | dump | escape }}" data-trace="{{ trace | dump | escape }}">
+    <div class="explore-labels">
+        <span>Camera<span class="explore-time"></span></span>
+        <span>Depth</span>
+        <output aria-live="off">Junction mask</output>
+    </div>
+    <video controls muted playsinline preload="none" width="864" height="216"
+        aria-label="Kidney phantom run. The three views show the camera, estimated depth and junction mask in sync."
+        data-poster="{{ '/assets/demos/explore-poster.webp' | versioned }}">
+        <source src="{{ '/assets/demos/explore.webm' | versioned }}" type="video/webm">
+        <source src="{{ '/assets/demos/explore.mp4' | versioned }}" type="video/mp4">
+        <a href="/assets/demos/explore.mp4">Junction detection video</a>
+    </video>
+    <div class="explore-replay" hidden>
+        {% for key, label in [["original","Buffer slots"],["stable","Frame IDs"]] %}
+        <div class="explore-row">
+            <strong>{{ label }}</strong>
+            <div class="explore-track" role="img" data-trace-key="{{ key }}">
+                <svg aria-hidden="true" viewBox="0 0 400 48" preserveAspectRatio="none"></svg>
+                <div class="explore-nodes"></div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</figure>

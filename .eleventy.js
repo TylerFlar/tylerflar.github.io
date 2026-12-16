@@ -238,25 +238,34 @@ module.exports = function (eleventyConfig) {
     // An asset's URL with a hash of its contents, like "/assets/css/main.css?v=1a2b3c4d5e".
     // GitHub Pages caches each file for ten minutes, so without it a deploy can
     // pair new pages with the old stylesheet, which drops the new markup's styles.
+    // An illustration may use the same stylesheet, player, or clip on more
+    // than one page. Hash once per build, including incremental preview builds.
+    const versioned = new Map();
+    eleventyConfig.on("eleventy.before", () => versioned.clear());
     eleventyConfig.addFilter("versioned", (url) => {
+        if (versioned.has(url)) return versioned.get(url);
         const contents = fs.readFileSync(path.join(SRC, url));
         const hash = crypto.createHash("sha256").update(contents).digest("hex").slice(0, 10);
-        return `${url}?v=${hash}`;
+        const link = `${url}?v=${hash}`;
+        versioned.set(url, link);
+        return link;
     });
 
     // Passthrough copy for static assets. Not src/assets/images: every picture
     // on a page is one the image plugin made from it, in docs/img/, and the
     // originals are 33 MB that nothing on the site links to.
-    for (const folder of ["css", "js", "icons", "fonts"]) {
+    for (const folder of ["css", "js", "icons", "fonts", "demos"]) {
         eleventyConfig.addPassthroughCopy({ [`src/assets/${folder}`]: `assets/${folder}` });
     }
     eleventyConfig.addPassthroughCopy({ "src/.well-known": ".well-known" });
     eleventyConfig.addPassthroughCopy({ "src/favicon.ico": "favicon.ico" });
 
-    // The site reads the CV and profile text from _resumes/data, outside src,
-    // so `npm run serve` rebuilds when they change. The pictures aren't copied
-    // any more, so they need watching too.
+    // Watch the data sources as well as their renderers. The images are read
+    // by the image plugin, outside the passthrough directories above.
     eleventyConfig.addWatchTarget("./_resumes/data/");
+    eleventyConfig.addWatchTarget("./_resumes/_lib/render-web.js");
+    eleventyConfig.addWatchTarget("./_resumes/_lib/portfolio.js");
+    eleventyConfig.addWatchTarget("./src/_data/");
     eleventyConfig.addWatchTarget("./src/assets/images/");
 
     return {
