@@ -26,10 +26,13 @@ python tools/demos/scope.py --renders RENDER_DIR
 ```sh
 python tools/demos/tracking.py BOM_SDW.pptx BABOON_AGMM SCRATCH
 python tools/demos/flight.py RADIO_TELEMETRY_TRACKER_DRONE_GCS
+node tools/demos/survey.mjs
 ```
 
 - The Spot clip comes from `ppt/media/image27.gif` in the team's slide export. The separate foreground test uses the left view of the original GIF, grayscale with a 3 × 3 Gaussian blur. The script compiles the project's C++ Mixture implementation with `g++` and OpenMP. It requires NumPy and OpenCV. It omits shadow suppression and morphology. Frame zero initializes the model. The export keeps both counts for every following frame and bit-packs 66 sampled masks. The 100-component run is stored as counts only after checking that every output pixel is white in every measured frame. Use `--reuse-masks` only with a scratch directory containing the same source run.
 - The ground station uses its own flight generator, simulated detections and location estimator with seeded noise. Run in the GCS Python environment with its local `src/rtt_drone_gcs.db` map cache. No radio or field observations are needed. The browser uses nine local satellite tiles, a 487-second simulated track and the two ping streams. Keep the Esri attribution in the figure and the GCS license next to the tiles.
+- The separate flight comparison runs the browser model over 1,000 uniformly sampled stationary tag locations in a 200 × 160 m field. Each pair shares the same tag, detection draws, 2 dB noise samples, first 200 m pass and 5 m/s airspeed. The map uses seed 2025 for repeatable clicks. The trial script varies the seed between pairs and reports horizontal error at three minutes (900 m flown) and at the end of the ninth row (1,960 m flown).
+- The model takes the detection curve and signal loss from the GCS simulator (`simulator_core.py` at `46d505c`). It assumes level flight at 30 m, a tag at 2 m, one pulse per second and instantaneous turns. Both routes fit an unknown transmit level at each point on a 5 m grid. The shading represents relative likelihood given the received pings. Every eight seconds after the first pass, the adaptive flight checks up to 16 headings and favors the endpoint where the remaining plausible locations predict the most different signal strengths. With no fix it keeps sweeping. This experiment measures single-tag precision only. It doesn't model battery use, moving animals or how many other tags a survey might miss.
 
 ## Jackdaw
 
