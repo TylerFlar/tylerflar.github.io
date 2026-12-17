@@ -1,0 +1,24 @@
+<figure class="demo demo--survey" id="survey" data-model="{{ '/assets/js/demos/survey.mjs' | versioned }}"
+        aria-label="Two simulated flights looking for the same hidden tag">
+    <div class="survey-maps">
+        {% for name in ["Lawnmower", "Adaptive"] %}
+        <div class="survey-route">
+            <div class="survey-label">
+                <strong>{{ name }}</strong>
+                <output aria-live="off" aria-label="{{ name }} location error"></output>
+            </div>
+            <canvas width="600" height="500" tabindex="0" aria-label="{{ name }} route. Use the arrow keys to move the tag on both maps." aria-describedby="survey-hint"></canvas>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="survey-key">
+        <span class="survey-tag">Tag</span>
+        <span class="survey-fix">Estimate</span>
+        <span class="survey-next"><svg width="24" height="12" viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M0 6h17" stroke-dasharray="4 2"/><path d="m16 2 5 4-5 4"/></svg>Next leg</span>
+        <span class="survey-clock"></span>
+    </div>
+    <figcaption>
+        <span id="survey-hint">Tap either map to move the tag.</span>
+        <details>{% include "partials/esri.njk" %}</details>
+    </figcaption>
+</figure>
