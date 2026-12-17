@@ -15,22 +15,30 @@
     const clock = (t) => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
     const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 
-    async function boot() {
-        const source = new URL(root.dataset.flight, location.href);
-        const load = fetch(source).then((response) => response.json());
+    // Both figures use the same nine tiles. They can load in either order.
+    const source = new URL(root.dataset.flight, location.href);
+    let background;
+    async function loadTiles() {
         const tiles = Array.from({ length: 9 }, (_, idx) => {
             const tile = new Image();
             tile.src = new URL((idx % 3) + "-" + Math.floor(idx / 3) + ".jpg", source);
             return tile;
         });
-        // Even when an individual tile fails the track and estimates still work.
+        await Promise.allSettled(tiles.map((t) => t.decode()));
+        return tiles;
+    }
+    const aerial = () => (background ??= loadTiles());
+
+    async function boot() {
+        const load = fetch(source).then((response) => response.json());
         const [
             {
                 map: [level, left, top],
                 track,
                 layers
-            }
-        ] = await Promise.all([load, Promise.allSettled(tiles.map((t) => t.decode()))]);
+            },
+            tiles
+        ] = await Promise.all([load, aerial()]);
         const end = track.at(-1)[0];
         const bands = Array.from(root.querySelectorAll("[data-band]"), (field) => {
             const mhz = Number(field.dataset.band);
@@ -295,12 +303,12 @@
             }
         });
     }
-    function load() {
-        boot().catch(() => {
-            root.hidden = true;
-        });
-    }
-    if ("IntersectionObserver" in window) {
+    function whenNear(host, show) {
+        const load = () =>
+            show().catch(() => {
+                host.hidden = true;
+            });
+        if (!("IntersectionObserver" in window)) return load();
         const observer = new IntersectionObserver(
             ([entry]) => {
                 if (!entry.isIntersecting) return;
@@ -309,6 +317,13 @@
             },
             { rootMargin: "200px" }
         );
-        observer.observe(root);
-    } else load();
+        observer.observe(host);
+    }
+    whenNear(root, boot);
+    const survey = document.getElementById("survey");
+    if (survey)
+        whenNear(survey, async () => {
+            const [model, tiles] = await Promise.all([import(survey.dataset.model), aerial()]);
+            model.mount(survey, tiles, inlineMotion);
+        });
 })();
