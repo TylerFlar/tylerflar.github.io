@@ -229,3 +229,117 @@
         margin: 0.16rem auto 0;
     }
 }
+
+/* Two synchronized surveys share a legend, a clock and one pause control. */
+.project .demo--survey {
+    width: min(100%, 40rem);
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 2.6rem;
+}
+.survey-maps {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(0.5rem, 2.5cqw, 1rem);
+}
+.survey-label,
+.survey-key,
+.survey-key span {
+    display: flex;
+    align-items: center;
+}
+.survey-label {
+    justify-content: space-between;
+    margin-bottom: 0.4rem;
+}
+.survey-route canvas {
+    background: #344841;
+    cursor: crosshair;
+    touch-action: manipulation;
+}
+.survey-label output,
+.survey-key {
+    color: var(--muted);
+}
+.survey-key {
+    grid-area: 2 / 1;
+    gap: 1rem;
+    margin: 0.35rem 0;
+    min-height: 2.25rem;
+    font-size: 0.82rem;
+}
+.survey-key span {
+    gap: 0.4rem;
+}
+.survey-tag::before,
+.survey-fix::before {
+    content: "";
+}
+.survey-tag::before {
+    width: 0.62rem;
+    height: 0.62rem;
+    background: #ffcd57;
+    border: 1.5px solid #553c12;
+    transform: rotate(45deg);
+    margin-inline: 0.12rem;
+}
+.survey-fix::before {
+    width: 0.72rem;
+    height: 0.72rem;
+    background: #203332;
+    border: 2px solid #73ffeb;
+    box-shadow: 0 0 0 1.5px #123d40;
+    border-radius: 50%;
+}
+.survey-clock {
+    margin-left: auto;
+    color: var(--text);
+}
+.demo--survey .motion-corner {
+    grid-area: 2 / 2;
+    position: relative;
+    place-self: center end;
+    height: 2.45rem;
+    width: 2.45rem;
+}
+.demo--survey .motion-toggle::before,
+.demo--survey .motion-toggle::after {
+    right: 50%;
+    bottom: 50%;
+}
+.project .demo--survey figcaption {
+    grid-column: 1 / -1;
+    font-size: 0.8rem;
+}
+.demo--survey figcaption span {
+    float: left;
+}
+.demo--survey details {
+    text-align: right;
+    font-size: inherit;
+}
+.demo--survey summary {
+    cursor: pointer;
+    width: fit-content;
+    margin-left: auto;
+}
+.demo--survey details[open] summary {
+    margin-bottom: 0.6rem;
+}
+@container (max-width: 440px) {
+    .survey-label {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .survey-key {
+        gap: 0.6rem;
+        font-size: 0.74rem;
+    }
+    .survey-key span {
+        gap: 0.28rem;
+    }
+    .survey-next svg {
+        width: 1rem;
+    }
+}
