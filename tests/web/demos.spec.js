@@ -251,6 +251,68 @@ test("the ground station can inspect and filter tags and reaches both final coun
     await expect(panel.locator('[data-band="512"] .ping-count')).not.toHaveText("276");
 });
 
+test("the survey reuses the map, and moving the tag can change which route wins", async ({
+    page
+}) => {
+    const requests = [];
+    page.on("request", (req) => requests.push(new URL(req.url()).pathname));
+    await page.goto("/projects/radio-telemetry-tracker/");
+    expect(requests.some((url) => url.endsWith("/survey.mjs"))).toBeFalsy();
+    const panel = page.locator("#survey");
+    await panel.scrollIntoViewIfNeeded();
+    await expect(panel).toHaveAttribute("data-running", "false");
+    await expect(panel.locator(".survey-clock")).toHaveText("6:32");
+    const errors = panel.locator("output");
+    await expect(errors).toHaveText(["7.4 m off", "2.9 m off"]);
+
+    // The 200 by 160 m field has a 20 m margin. Move the tag to (30, 40).
+    const maps = panel.locator("canvas");
+    await expect(maps).toHaveCount(2);
+    const box = await maps.last().boundingBox();
+    await page.mouse.click(
+        Math.round(box.x + (box.width * 50) / 240),
+        Math.round(box.y + (box.height * 140) / 200)
+    );
+    await expect(errors).toHaveText(["2.1 m off", "2.7 m off"]);
+    await maps.first().press("ArrowUp");
+    await expect(errors).not.toHaveText(["2.1 m off", "2.7 m off"]);
+    await maps.last().press("ArrowDown");
+    await expect(errors).toHaveText(["2.1 m off", "2.7 m off"]);
+    await expect(panel).toHaveAttribute("data-running", "false");
+
+    await page.locator("#demo").scrollIntoViewIfNeeded();
+    await expect(page.locator(".gcs-pin:visible")).toHaveCount(2);
+    expect(requests.filter((url) => /\/demos\/map\/\d-\d\.jpg$/.test(url))).toHaveLength(9);
+});
+
+test("the two flights share a first pass and a clock on a narrow phone", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
+    await page.clock.pauseAt(new Date("2026-01-01T00:00:02Z"));
+    const panel = await visit(page, "radio-telemetry-tracker", "#survey");
+    await expect(panel).toHaveAttribute("data-running", "true");
+    expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    const maps = panel.locator("canvas");
+    const clock = panel.locator(".survey-clock");
+    await page.clock.runFor(1750);
+    await expect(clock).toHaveText(/^0:3\d$/);
+    expect(await pixels(maps.first())).toEqual(await pixels(maps.last()));
+    await page.clock.runFor(4500);
+    expect(await pixels(maps.first())).not.toEqual(await pixels(maps.last()));
+    const pause = panel.getByRole("button", { name: "Pause flight comparison" });
+    await pause.click();
+    const stopped = await clock.textContent();
+    await page.clock.runFor(1000);
+    await expect(clock).toHaveText(stopped);
+    await panel.getByRole("button", { name: "Play flight comparison" }).click();
+    await page.clock.runFor(14500);
+    await expect(clock).toHaveText("6:32");
+    await expect(panel.locator("output")).toHaveText(["7.4 m off", "2.9 m off"]);
+    await scrollAway(page, panel);
+    await expect(panel).toHaveAttribute("data-running", "false");
+});
+
 test("the foreground comparison shows both measured results at once", async ({ page }) => {
     const mask = await visit(page, "baboons-on-the-move", "#mixture");
     await expect(mask.locator(".mixture-value")).toHaveText(["462 px", "101,400 px"]);
