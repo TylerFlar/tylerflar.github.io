@@ -56,6 +56,22 @@ test("CLI only hands over a checked build, and protects the last good copy", (t)
     const { off, ...spec } = yaml.load(
         fs.readFileSync(path.join(dir, "_resumes/data/cv.yaml"), "utf8")
     );
+    // A reusable resume has no posting or employer. It can seed a normal application.
+    const base = "_resume-robotics";
+    const baseDir = path.join(dir, "_resumes/applications", base);
+    apply(0, "new", base);
+    assert.deepEqual(fs.readdirSync(baseDir), ["resume.yaml"]);
+    fs.writeFileSync(path.join(baseDir, "resume.yaml"), yaml.dump(spec));
+    apply(0, base);
+    assert.equal(apply(0, "status", base).trim(), "Ready");
+    assert.doesNotMatch(apply(0), /_resume/);
+    assert.match(apply(1, "letter", base), /standalone resume/);
+    assert.match(apply(1, "new", "_career"), /lowercase/);
+    assert.match(apply(1, "new", "_resume-../escape"), /lowercase/);
+    apply(0, "new", "demo-robotics", base);
+    const copy = path.join(dir, "_resumes/applications/demo-robotics");
+    assert.ok(fs.existsSync(path.join(copy, "posting.md")));
+    assert.deepEqual(yaml.load(fs.readFileSync(path.join(copy, "resume.yaml"), "utf8")), spec);
     write("resume.yaml", yaml.dump(spec));
     write("posting.md", "# Job\nLink:\n---\nPython.");
     apply(0, "letter", "demo");
