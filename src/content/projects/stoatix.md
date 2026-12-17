@@ -32,7 +32,7 @@ I ran the [example suite](https://github.com/TylerFlar/stoatix/blob/main/example
 
 `stoatix compare` lines up two runs and calls each case regressed, improved, unchanged, added or removed, by its median against a threshold (5% by default). It also flags cases too noisy to trust: a coefficient of variation of 5% or more, a 95th percentile at least 10% above the median, or fewer than 3 good runs.
 
-`stoatix ci-gate` turns that into an exit code, and two GitHub Actions workflows use it. One saves a baseline from the main branch as an artifact, and the other compares each pull request against it.
+One GitHub Actions workflow runs the suite on the main branch and saves the results as a baseline. On each pull request, a second workflow runs `stoatix ci-gate` to compare the new results with that baseline and fail the check if a case regressed.
 
 ## Profiling
 
