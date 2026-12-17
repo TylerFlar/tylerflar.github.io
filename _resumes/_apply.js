@@ -63,6 +63,8 @@ const { wordDiff } = require("./_lib/word-diff.js");
 
 const APPS_DIR = path.join(__dirname, "applications");
 const NAME = /^[a-z0-9][a-z0-9-]*$/;
+// Private, reusable resumes never appear in the list of employers.
+const STANDALONE = /^_resume-[a-z0-9][a-z0-9-]*$/;
 const COMMANDS = ["new", "letter", "questions", "status"];
 const { status, buildApplication, RESUME_PDF, LETTER_PDF } = require("./_lib/application-build.js");
 
@@ -76,7 +78,7 @@ function die(message) {
 }
 
 function appDir(name) {
-    if (!NAME.test(name || "")) {
+    if (!NAME.test(name || "") && !STANDALONE.test(name || "")) {
         die('Use lowercase letters, digits and dashes for the name, like "acme-robotics-intern".');
     }
     return path.join(APPS_DIR, name);
@@ -230,6 +232,10 @@ function newApplication(name, from) {
     const resume = resumeSpecFor(name, from);
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, "resume.yaml"), resume, "utf8");
+    if (STANDALONE.test(name)) {
+        console.log(`Wrote ${rel(dir)}/resume.yaml. Build with npm run apply ${name}`);
+        return;
+    }
     fs.writeFileSync(path.join(dir, "posting.md"), POSTING_TEMPLATE, "utf8");
     console.log(
         `wrote ${rel(dir)}/ with resume.yaml and posting.md.\n` +
@@ -503,6 +509,8 @@ async function main() {
     if (command === "new") return newApplication(name, extra);
     if (["letter", "questions"].includes(command)) {
         if (!name) die(`Usage: npm run apply ${command} <name>`);
+        if (STANDALONE.test(name))
+            die("Start a job application first. This is a standalone resume.");
         if (command === "letter") return addLetter(name);
         return addQuestions(name);
     }
