@@ -2,6 +2,8 @@
 
 ## Build an application
 
+For a reusable résumé, start a folder with `npm run apply new _resume-robotics` once and edit its `resume.yaml`. Build it with `npm run apply _resume-robotics`. The `_resume-` prefix keeps it out of the application list. Copy it into a new application with `npm run apply new acme-robotics _resume-robotics`, then tailor the copy to the posting.
+
 Each application gets a folder in `_resumes/applications/`. Most only need a resume, so that's what a new one starts with, and a cover letter or answers to the form's questions get added when an application asks for them. The whole folder is gitignored, because it shows where I'm applying and this repo is public.
 
 1. `npm run apply new acme-robotics-intern` creates `_resumes/applications/acme-robotics-intern/`:
