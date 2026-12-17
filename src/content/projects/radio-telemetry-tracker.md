@@ -9,6 +9,7 @@ topics: [Robotics, Systems]
 role: "Led the project at Engineers for Exploration, and built its field software, radio link and ground station"
 demo:
     id: flight
+    panels: [survey]
     style: true
 links:
     - { label: Field software, href: "https://github.com/UCSD-E4E/radio-telemetry-tracker-drone-fds" }
@@ -144,6 +145,18 @@ Each tag has its own frequency. In this simulated flight, the circles mark where
 ## Results
 
 We tracked small reptiles and mammals across rough terrain in several trials. In good conditions, the location error was about a meter.
+
+## Where I'd fly next
+
+When we didn't know where the tags were, a lawnmower pattern worked best for us. Flying back and forth in parallel rows covered the whole area. Chasing the first ping could mean missing another animal.
+
+What if I only needed to find one animal? I simulated two flights over the same stationary tag. Both start with a 200 m pass. One keeps sweeping. The other uses the pings to pick a new heading every eight seconds. Brighter teal marks the spots that best fit the readings.
+
+<!-- survey -->
+
+If two spots look equally likely, I'd fly where the signal would be strong from one and weak from the other. The simulator checks up to 16 headings for that difference. A pilot could follow the dashed arrow on the ground station map, or the drone could fly that leg autonomously.
+
+I ran both routes at 5 m/s for 1,000 random tag locations. Three minutes in, the adaptive route gave the closer estimate 766 times. Median error was **5.2 m for the lawnmower and 2.9 m for the adaptive route**. By the time the sweep finished at 6:32, the medians were just 0.6 m apart (2.6 m and 2.0 m). So far I've only tried adaptive flight in simulation.
 
 ## Next: towers and TDOA
 
