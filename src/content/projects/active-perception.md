@@ -26,25 +26,25 @@ It was a three-person project. I built the core: the live Street View harness an
 
 Each turn makes three calls to the same model, each with its own prompt, view of the state, and permissions:
 
-- **Navigator** is the only role that sees pixels or uses tools. It looks at the masked frame, can pan, zoom, move or inspect, and returns a typed list of evidence. It doesn't guess the location.
-- **Geographer** sees no image and has no tools. It reasons from the Navigator's evidence, gives a best guess every turn with a confidence, and can ask the Navigator for one more look.
-- **Verifier** is also text-only. It decides to accept, revise or continue, and it sees the full, unfiltered evidence so it can check whether a banned clue slipped into the reasoning.
+- **Navigator** is the only role we give the image and Street View tools. It looks at the masked frame, can pan, zoom, move or inspect, and returns a typed list of evidence. It doesn't guess the location.
+- **Geographer** gets the Navigator's evidence as text. It gives a best guess every turn with a confidence and can ask the Navigator for one more look.
+- **Verifier** gets the unfiltered survey as text so it can check whether a banned clue slipped into the reasoning. It recommends whether to accept, revise or continue.
 
-Every call returns one JSON object checked against a Zod schema, so the whole loop is typed and can be replayed.
+Each call returns a JSON object that we check against a Zod schema. The server saves screenshots to disk. The browser keeps the turn history in React state and sends it with each step.
 
 ## Keeping Google's labels out
 
 The biggest risk is a guess that rests on text Google draws onto the image (road names, place labels, route shields) instead of text that's really in the scene. Those overlays basically print the answer, so clues get blocked in three places:
 
 1. The Navigator labels every clue's source as physical, inferred, overlay or uncertain.
-2. Overlay and uncertain clues are stripped before the Geographer sees anything.
-3. The scene memory only keeps physical clues at confidence $\geq 0.5$ and inferred ones at $\geq 0.7$. The rest go to a rejected list the Verifier reviews.
+2. Before the Geographer sees the survey, we remove exact matches for overlay or uncertain clues from the visible text, road clues and place clues, ignoring case and surrounding spaces. The observation, environment clues and turn history pass through unchanged.
+3. The scene graph keeps up to 80 pieces of evidence. When we build the prompt, we mark physical clues with confidence $\geq 0.5$ and inferred clues with confidence $\geq 0.7$ as usable. The prompt includes up to 24 usable and 24 rejected clues and tells the model to ignore the rejected ones when guessing.
 
 ## Pixels only
 
 The environment is a real Google Street View window in a Chromium browser driven by Playwright, not saved panoramas. Before every screenshot, black boxes cover Google's info panel, attribution, compass and zoom controls. The model gets heading, pitch and zoom, but never the URL, which holds the true coordinates. A sanitizer also drops any step that looks like an outside lookup.
 
-The Navigator acts through a small set of typed actions (`pan`, `zoom`, `move(linkIndex)`, `inspect(target, …)` and `look`) served as tools over the [Model Context Protocol](https://modelcontextprotocol.io/). The tool server is attached only to the Navigator's calls. The Geographer and Verifier run with no tool config at all, so "text-only" is enforced in code. Every move is logged with its reason.
+The Navigator acts through a small set of typed actions (`pan`, `zoom`, `move(linkIndex)`, `inspect(target, …)` and `look`) served as tools over the [Model Context Protocol](https://modelcontextprotocol.io/). We attach the Street View tool server only to the Navigator's calls. The Geographer and Verifier get text prompts. The underlying command-line clients can still use their built-in tools. Every move is logged with its reason.
 
 ## Scene memory without coordinates
 

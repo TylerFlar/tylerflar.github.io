@@ -459,6 +459,11 @@ roles:
           Built an MCP server that lets AI agents drive Substance 3D Painter through a
           plugin inside it, with 18 tools and API docs read from the installed version,
           and use it with Claude Code to build texture layer stacks.
+      - id: painter-mcp-retries
+        rewords: painter-mcp
+        text: >-
+          Built an MCP server with 18 tools for Substance 3D Painter and made the bridge
+          skip retries after a failed read because Painter could already be running the command.
       - id: painter-mcp-desktop
         rewords: painter-mcp
         text: >-
@@ -497,15 +502,18 @@ roles:
         October 14, 2026 the site lists it as delisted while a new version is in the
         works, so no page shows a buy button.
       - >-
-        Every release goes through a Python pipeline I wrote, 6 release modules and
-        about 2,300 lines. It builds clean copies of the Blender and Substance 3D
-        Painter files through their Python APIs, with Blender running headless, and
-        scrubs local paths out of everything it ships.
+        Every release goes through a Python pipeline I wrote. Its six release modules
+        have 2,128 nonblank lines, excluding the separate Blender script.
+        It uses Blender's Python API in headless mode and the Substance 3D
+        Painter API to prepare release copies. After Painter closes, the pipeline
+        also edits the saved HDF5 file with h5py. It scrubs local paths from
+        the files it ships.
       - >-
-        The pipeline's leak scan reads seven formats, each its own way: the contents
-        of a .unitypackage, an .fbx's strings, a .png's text chunks, a .blend and an
-        .spp through their own readers, and text in full, while a .psd is read for
-        its first 64 KB, where its metadata sits. It looks for local paths, my user
+        The leak scan checks the contents of a .unitypackage, an .fbx's strings,
+        a .png's text chunks, .spp files through their own reader and text in full.
+        It unpacks .blend files compressed with zstd and masks embedded PNG pixels
+        before scanning the remaining bytes. For .psd files and other formats
+        without a dedicated check, it scans the first 64 KiB. It looks for local paths, my user
         name, working names and VRChat avatar IDs, and the build stops on any hit or
         on a file it had to skip.
       - >-
@@ -1530,6 +1538,9 @@ projects:
     name: Jackdaw
     tagline: Balatro simulator for reinforcement learning research
     rewordings:
+      - id: tagline-open-source
+        rewords: tagline
+        text: Open-source Balatro simulator and archived agent benchmark
       - id: tagline-arena
         rewords: tagline
         text: >-
@@ -1642,6 +1653,12 @@ projects:
           ([arena.tylerflar.com](https://arena.tylerflar.com)), a hosted benchmark that
           scored agents on secret seeds and verified every run by replay, with FastAPI on
           AWS Lambda and Aurora DSQL, all in Terraform.
+      - id: arena-release-checks
+        rewords: arena
+        text: >-
+          Built and ran Jackdaw Arena ([arena.tylerflar.com](https://arena.tylerflar.com)), a
+          Python benchmark on AWS Lambda that verified agent scores by replay, and
+          ran pytest and an OpenAPI drift check on its FastAPI service before releases.
       - id: arena-stack
         rewords: arena
         text: >-
@@ -1836,6 +1853,12 @@ projects:
         text: >-
           Built an MCP server in Python whose 21 tools let Claude keep my ledgers, work
           out what's due each day, and keep my studio's books apart from mine.
+      - id: server-bookkeeping
+        rewords: server
+        text: >-
+          Built a Python MCP server with 21 tools to keep my studio's books separate
+          from my personal ledgers, skip duplicate entries and calculate net income
+          after refunds, fees and expenses.
       - id: server-computed
         rewords: server
         text: >-
@@ -1916,6 +1939,9 @@ projects:
     name: Tasque
     tagline: Agent platform built by directing coding agents, to see what they can and can't build
     rewordings:
+      - id: tagline-queue
+        rewords: tagline
+        text: Python and SQLite queue for running agents on one machine
       - id: directed
         rewords: tagline
         text: >-
@@ -2097,6 +2123,12 @@ projects:
           Raised country accuracy from 57% to 86% and cut median error from 382 km to
           1.6 km against a one-shot baseline, then showed an overly cautious commit rule
           cost more points than perception did.
+      - id: results-same-model
+        rewords: results
+        text: >-
+          Built the agent loop and tested it against a one-shot prompt to the same model
+          on seven locations, raising country accuracy from 57% to 86% but scoring
+          fewer points because the agent withheld four guesses.
       - id: results-scoring
         rewords: results
         text: >-
@@ -2239,6 +2271,12 @@ projects:
           Built a benchmarking CLI in Python that runs YAML-defined suites, logs every
           attempt to JSONL, flags regressions between two runs past a set threshold,
           and gates CI on the result.
+      - id: cli-pull-requests
+        rewords: cli
+        text: >-
+          Wrote a Python CLI to compare each pull request's benchmark times with the latest
+          baseline from main and fail the GitHub Actions check if a case slows past a set
+          threshold.
       - id: cli-noise
         rewords: cli
         text: >-
