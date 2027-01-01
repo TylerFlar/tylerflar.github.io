@@ -40,17 +40,17 @@
   },
   "homepage": "https://github.com/TylerFlar/tylerflar.github.io#readme",
   "devDependencies": {
-    "@11ty/eleventy": "^3.1.8",
+    "@11ty/eleventy": "^3.2.0",
     "@11ty/eleventy-img": "^7.1.1",
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "csv-parse": "^7.0.3",
     "d3-sankey": "^0.12.3",
     "esbuild": "^0.28.2",
-    "js-yaml": "^5.5.0",
-    "prettier": "^3.10.1"
+    "js-yaml": "^5.6.2",
+    "prettier": "^3.10.3"
   },
   "dependencies": {
-    "markdown-it": "^14.3.3",
+    "markdown-it": "^14.4.1",
     "markdown-it-mathjax3": "^4.3.2",
     "markdown-it-prism": "^3.0.1",
     "prismjs": "^1.29.0"
